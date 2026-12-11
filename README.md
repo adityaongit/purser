@@ -1,6 +1,6 @@
-# Expense tracker (Android)
+# Hisaab
 
-Native Android expense tracker with one project per renovation, wedding or site. Kotlin, Jetpack Compose, Material 3. Data stays on the phone, with CSV export. Google Sheet sync comes next.
+Native Android expense book app with one book per renovation, wedding or site, and a credit/debit ledger for each vendor. Kotlin, Jetpack Compose, Material 3. Data stays on the phone, with CSV export. Google Sheet sync comes next.
 
 Design and decisions: [docs/design.md](docs/design.md)
 

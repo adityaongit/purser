@@ -57,6 +57,8 @@ import androidx.navigation.NavController
 import dev.adityaongit.expenses.LAST_PROJECT
 import dev.adityaongit.expenses.LocalApp
 import dev.adityaongit.expenses.ProjectsRoute
+import dev.adityaongit.expenses.data.Entry
+import dev.adityaongit.expenses.data.Party
 import dev.adityaongit.expenses.data.RateItem
 import dev.adityaongit.expenses.data.Screen
 import dev.adityaongit.expenses.data.csv
@@ -77,7 +79,6 @@ private val screenHelp = mapOf(
 @Composable
 fun SettingsScreen(id: String, nav: NavController) {
     val app = LocalApp.current
-    val context = LocalContext.current
     val project = watch(id, initial = null) { app.store.project(id) }
     val parties = watch(id, initial = emptyList()) { app.store.parties(id) }
     val entries = watch(id, initial = emptyList()) { app.store.entries(id) }
@@ -99,19 +100,12 @@ fun SettingsScreen(id: String, nav: NavController) {
     val valid = name.isNotBlank() && screens.isNotEmpty() && ratesValid && partyLabel.isNotBlank()
     val label = partyLabel.trim().ifBlank { "Vendor" }.lowercase()
 
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        // The byte order mark makes Excel read names in Hindi and other scripts correctly.
-        val ok = runCatching {
-            context.contentResolver.openOutputStream(uri)!!.use { it.write(("﻿" + csv(entries, parties)).toByteArray()) }
-        }.isSuccess
-        Toast.makeText(context, if (ok) "Exported ${entries.size} entries" else "Could not save the file", Toast.LENGTH_SHORT).show()
-    }
+    val export = rememberCsvExport(entries, parties)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Project settings") },
+                title = { Text("Book settings") },
                 navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back without saving") } },
                 actions = {
                     TextButton(enabled = valid, onClick = {
@@ -134,7 +128,7 @@ fun SettingsScreen(id: String, nav: NavController) {
             Modifier.padding(pad).verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Field(name, { name = it }, "Project name", error = if (name.isBlank()) "Enter a name" else null)
+            Field(name, { name = it }, "Book name", error = if (name.isBlank()) "Enter a name" else null)
 
             Section("Tabs")
             Column {
@@ -214,12 +208,12 @@ fun SettingsScreen(id: String, nav: NavController) {
             }
 
             Section("Export")
-            OutlinedButton(onClick = { export.launch("${project.name.trim()}.csv") }) { Text("Export CSV") }
+            OutlinedButton(onClick = { export(project.name) }) { Text("Export CSV") }
             Help("Every entry as one row: date, type, $label, item, quantity, rate, amount and note. Opens in Google Sheets or Excel.")
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             TextButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                Text("Delete project")
+                Text("Delete book")
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -245,4 +239,19 @@ private fun Section(title: String) {
 @Composable
 private fun Help(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Saves every entry as a CSV file where the user picks. Call the result with the book's name. */
+@Composable
+fun rememberCsvExport(entries: List<Entry>, parties: List<Party>): (String) -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        // The byte order mark makes Excel read names in Hindi and other scripts correctly.
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)!!.use { it.write(("\uFEFF" + csv(entries, parties)).toByteArray()) }
+        }.isSuccess
+        Toast.makeText(context, if (ok) "Exported ${entries.size} entries" else "Could not save the file", Toast.LENGTH_SHORT).show()
+    }
+    return { name -> launcher.launch("${name.trim()}.csv") }
 }

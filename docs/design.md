@@ -148,18 +148,28 @@ flowchart TD
   H --> X[Expenses tab]
   H --> G[Ledger tab]
   G --> V[Party ledger]
-  H --> PS[Project settings: rate items, categories, linked party, screens]
+  H --> PS[Book settings: rate items, categories, linked party, screens]
   L --> AS[App settings: Google sync, CSV export, restore]
   D -. "add / edit" .-> Sheet[Bottom sheet form]
   X -.-> Sheet
   V -.-> Sheet
 ```
 
-- **Projects list**: one card per project with total spent and total due. The last opened project opens on launch, so a one-project user never sees this screen.
-- **Project**: a bottom `NavigationBar` with the tabs named in `settings.screens`. A project with one screen shows no bar.
-- **Daily**: the old Daily page. Steppers for each rate item, then expense rows. "Add today" copies the previous day's counts, as before.
-- **Expenses**: a list grouped by month with category chips and a total per category.
-- **Ledger / party ledger**: the old ledger, with the label from `partyLabel`.
+The look follows cash book apps that people in India already know: white cards on a grey background, one totals card at the top of every list, entries grouped under date headings, and big buttons fixed at the bottom. In the app, a project is called a **book**.
+
+- **Books list**: one card per book with its name, when it last changed, total spent, and what you owe or have paid in advance. The last opened book opens on launch, so a one-book user never sees this screen.
+- **Book**: tabs at the top for the screens in `settings.screens` (none when there is one), export and settings in the top bar, and the tab's action as a full-width button at the bottom.
+- **Daily**: totals card (workers, other expenses, days), the linked thekedar's balance, then one card per day under month headings, with worker counts as tags and the total till that day. "Add day" starts with the previous day's counts.
+- **Expenses**: totals card (all, this month), category filter chips, entries grouped by date. The form puts the amount first and has "Save & add new".
+- **Vendors** (the label comes from `partyLabel`): what you owe in total, advances, and one row per vendor.
+- **Vendor ledger**: like a passbook. Each line has a tag (Credit · taken or Debit · paid), the amount with + or −, and what you owe after it. Two buttons at the bottom: red **Credit · taken** and green **Debit · paid**. The form shows what you owe now and after saving.
+
+Colors carry meaning and never come from the wallpaper:
+
+| Color | Means |
+|---|---|
+| Red | Money spent, credit taken, what you owe |
+| Green | Debit paid, advance |
 
 ## 5. Storage and sync
 
