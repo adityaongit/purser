@@ -2,6 +2,8 @@
 
 package dev.adityaongit.expenses.ui.theme
 
+import android.app.Activity
+import android.content.res.Configuration
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.adityaongit.expenses.R
+import kotlin.math.roundToInt
 
 // Google Sans, the face Google Pay is set in, free to ship since 2025. One variable file cut down
 // to Latin; other scripts fall back to the phone's own fonts. Large text is regular weight.
@@ -107,4 +110,23 @@ fun AppTheme(
             content = content,
         )
     }
+}
+
+/** The screen width, in dp, that the app's sizes were chosen on. */
+private const val DRAWN_FOR = 411
+
+/**
+ * How dense to draw on a screen [widthDp] wide. A narrower one than the app was drawn for gets
+ * everything a little smaller, as at full size it looks zoomed in; at most 15%, to stay readable.
+ */
+fun fitDensity(dpi: Int, widthDp: Int): Int =
+    (dpi * (widthDp / DRAWN_FOR.toFloat()).coerceIn(0.85f, 1f)).roundToInt()
+
+/** Applies [fitDensity] to a whole activity, so its dialogs get it too. For attachBaseContext. */
+fun Activity.fitToScreen() {
+    val now = baseContext.resources.configuration
+    // An empty one, so that all but the density stays the phone's.
+    val change = Configuration()
+    change.densityDpi = fitDensity(now.densityDpi, now.smallestScreenWidthDp)
+    applyOverrideConfiguration(change)
 }

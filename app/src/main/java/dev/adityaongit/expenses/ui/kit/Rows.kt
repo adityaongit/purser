@@ -33,6 +33,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import com.adamglin.phosphoricons.bold.Plus
 import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.ui.entry.arrow
 import dev.adityaongit.expenses.ui.theme.Tabular
+import dev.adityaongit.expenses.ui.theme.Tint
 import dev.adityaongit.expenses.ui.theme.Tints
 import dev.adityaongit.expenses.ui.theme.faint
 import dev.adityaongit.expenses.ui.theme.tint
@@ -207,13 +209,20 @@ fun Hint(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign: TextAlign? = null,
 ) {
-    Text(text, modifier, style = MaterialTheme.typography.bodyMedium, color = color)
+    Text(
+        text,
+        modifier,
+        color = color,
+        textAlign = textAlign,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /**
  * A row of a settings page: icon, title with an optional line under it, and a value or arrow at the
- * end.
+ * end. With a [tint] the icon sits on a disc, for the rows that lead to a page of their own.
  */
 @Composable
 fun SettingRow(
@@ -225,6 +234,7 @@ fun SettingRow(
     arrow: Boolean = false,
     danger: Boolean = false,
     logo: Int? = null,
+    tint: Tint? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
@@ -234,6 +244,7 @@ fun SettingRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (logo != null) Image(painterResource(logo), null, Modifier.size(24.dp))
+        else if (tint != null) IconDisc(icon, ink = tint.ink, disc = tint.pale)
         else
             Icon(
                 icon,

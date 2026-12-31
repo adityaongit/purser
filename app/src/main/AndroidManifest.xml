@@ -27,7 +27,7 @@
         <!-- Compose handles these changes itself, so open forms keep what was typed on rotation or theme change. -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|fontScale"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -38,7 +38,7 @@
         </activity>
         <activity
             android:name=".LockActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|fontScale"
             android:excludeFromRecents="true"
             android:exported="false" />
         <receiver android:name=".Widget" android:exported="false" android:label="@string/app_name">

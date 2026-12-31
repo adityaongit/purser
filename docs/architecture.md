@@ -132,9 +132,13 @@ flowchart TD
   P --> L[Party ledger]
   B -->|+| F[Entry form]
   B -. menu .-> BS[Book settings, report, activity]
+  BS --> BC[Categories]
+  BS --> EF[Entry form]
   S --> AL[Auto-log]
   S --> AC[Accounts and cards]
   S --> R[Repeating entries]
+  S --> G[General: lock, reminder, widget]
+  S --> AP[Appearance]
   S --> BK[Backup, CSV, Google Drive]
 ```
 

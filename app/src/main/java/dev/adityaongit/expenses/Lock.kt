@@ -2,6 +2,7 @@ package dev.adityaongit.expenses
 
 import android.app.Activity
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import dev.adityaongit.expenses.ui.kit.BigButton
+import dev.adityaongit.expenses.ui.theme.fitToScreen
 
 /** How long the app can be left before it locks again: enough to copy a number from another app. */
 private const val GRACE = 60_000L
@@ -104,6 +106,11 @@ class LockActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (it.resultCode == RESULT_OK) unlock()
         }
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        fitToScreen()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

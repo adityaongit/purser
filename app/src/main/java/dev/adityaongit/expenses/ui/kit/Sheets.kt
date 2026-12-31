@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -114,6 +115,8 @@ private fun GlassSheet(content: @Composable ColumnScope.() -> Unit) {
     val round = 32.dp
     Column(
         Modifier.fillMaxWidth()
+            // A long one stops under the clock.
+            .statusBarsPadding()
             .glass(page.copy(alpha = 0.72f), round, blur = 24.dp, below = round)
             .navigationBarsPadding()
             // Rows and fields in a sheet bring 16 of their own.

@@ -15,6 +15,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavController
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Bold
 import com.adamglin.phosphoricons.bold.DownloadSimple
@@ -22,8 +23,8 @@ import com.adamglin.phosphoricons.bold.FileCsv
 import com.adamglin.phosphoricons.bold.UploadSimple
 import dev.adityaongit.expenses.APP_NAME
 import dev.adityaongit.expenses.LocalApp
+import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.data.BackupInfo
-import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.data.confirmStagedBackup
 import dev.adityaongit.expenses.data.csvOf
 import dev.adityaongit.expenses.data.dropStagedBackup
@@ -34,10 +35,12 @@ import dev.adityaongit.expenses.data.writeBackup
 import dev.adityaongit.expenses.ui.kit.GroupHeader
 import dev.adityaongit.expenses.ui.kit.LocalNotifier
 import dev.adityaongit.expenses.ui.kit.PageRow
+import dev.adityaongit.expenses.ui.kit.RowsScreen
 import dev.adityaongit.expenses.ui.kit.SettingRow
 import dev.adityaongit.expenses.ui.kit.rememberCsvSaver
 import dev.adityaongit.expenses.ui.kit.rememberFileSaver
 import dev.adityaongit.expenses.ui.kit.stamp
+import dev.adityaongit.expenses.ui.kit.watch
 import java.io.InputStream
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -56,13 +59,16 @@ private val CsvTypes =
     )
 
 /**
- * Settings' backup and restore: a full backup and CSV, exported and imported through Android's file
- * picker (Drive, Downloads, WhatsApp…), and the scheduled backup to Google Drive. A backup covers
- * everything; CSV covers [books], those of the open business.
+ * Backup and restore: the scheduled backup to Google Drive, then a full backup and CSV, exported
+ * and imported through Android's file picker (Downloads, WhatsApp…). A backup covers everything;
+ * CSV covers the books of the open business.
  */
 @Composable
-fun BackupSection(books: List<Book>) {
+fun BackupScreen(nav: NavController) {
     val app = LocalApp.current
+    val books =
+        watch(initial = emptyList()) { app.store.books() }
+            .filter { it.businessId == app.prefs.business }
     val notifier = LocalNotifier.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<String?>(null) }
@@ -87,38 +93,42 @@ fun BackupSection(books: List<Book>) {
         }
     val importCsv = rememberCsvImport(books)
 
-    GroupHeader("Backup & restore")
-    PageRow(
-        onClick = {
-            saveBackup("$APP_NAME backup ${LocalDate.now()}.zip") { out ->
-                val saved = writeBackup(app, out)
-                "Backup saved: ${contents(saved.books, saved.entries)}"
-            }
-        }
-    ) {
-        SettingRow(
-            PhosphorIcons.Bold.DownloadSimple,
-            "Export backup",
-            "Everything, with bill photos",
-        )
-    }
-    PageRow(onClick = { openBackup.launch(ZipTypes) }) {
-        SettingRow(PhosphorIcons.Bold.UploadSimple, "Import backup", "Replaces what is here")
-    }
-    PageRow(
-        onClick = {
-            saveCsv("$APP_NAME books", "Exported ${plural(books.size, "book")}") {
-                app.store.csvOf(books)
-            }
-        }
-    ) {
-        SettingRow(PhosphorIcons.Bold.FileCsv, "Export CSV", "For Excel or Google Sheets")
-    }
-    PageRow(onClick = { importCsv.launch(CsvTypes) }) {
-        SettingRow(PhosphorIcons.Bold.FileCsv, "Import CSV", "Adds to what is here")
-    }
+    RowsScreen("Backup and restore", { nav.back() }) {
+        DriveSection({ busy = it }, ::restore)
 
-    DriveSection({ busy = it }, ::restore)
+        GroupHeader("Backup file")
+        PageRow(
+            onClick = {
+                saveBackup("$APP_NAME backup ${LocalDate.now()}.zip") { out ->
+                    val saved = writeBackup(app, out)
+                    "Backup saved: ${contents(saved.books, saved.entries)}"
+                }
+            }
+        ) {
+            SettingRow(
+                PhosphorIcons.Bold.DownloadSimple,
+                "Export backup",
+                "Everything, with bill photos",
+            )
+        }
+        PageRow(onClick = { openBackup.launch(ZipTypes) }) {
+            SettingRow(PhosphorIcons.Bold.UploadSimple, "Import backup", "Replaces what is here")
+        }
+
+        GroupHeader("Spreadsheet")
+        PageRow(
+            onClick = {
+                saveCsv("$APP_NAME books", "Exported ${plural(books.size, "book")}") {
+                    app.store.csvOf(books)
+                }
+            }
+        ) {
+            SettingRow(PhosphorIcons.Bold.FileCsv, "Export CSV", "For Excel or Google Sheets")
+        }
+        PageRow(onClick = { importCsv.launch(CsvTypes) }) {
+            SettingRow(PhosphorIcons.Bold.FileCsv, "Import CSV", "Adds to what is here")
+        }
+    }
 
     restoring?.let { backup ->
         RestoreDialog(backup) {

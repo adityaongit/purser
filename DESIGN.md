@@ -55,6 +55,8 @@ The bar is Google Pay, Razorpay and CRED for restraint, and iOS for the feel. Li
 2. **One way to do a thing.** A book page has one + button. Cash In or Cash Out is chosen in the form.
 3. **Say it once.** A row has a name, one short secondary line and an amount. Account numbers, times and references are on the entry's own page.
 4. **One left edge.** Titles, cards, sheets, the keypad and buttons all start 24 from the side (`Gutter`), as on Google Pay's home.
+5. **Same proportions on every phone.** Sizes were chosen on a screen 411 wide. Many phones are 360, where the same sizes look zoomed in, so the whole app draws up to 15% smaller there (`fitDensity`). The phone's own text size still applies on top.
+6. **Settings are pages, not one list.** The first page only leads on, with each page's state beside its name; switches live inside.
 
 ## Icons and pictures
 

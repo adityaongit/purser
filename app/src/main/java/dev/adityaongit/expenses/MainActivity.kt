@@ -1,5 +1,6 @@
 package dev.adityaongit.expenses
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.adityaongit.expenses.data.ThemeMode
 import dev.adityaongit.expenses.ui.theme.AppTheme
+import dev.adityaongit.expenses.ui.theme.fitToScreen
 
 class MainActivity : ComponentActivity() {
     private val app
@@ -28,6 +30,11 @@ class MainActivity : ComponentActivity() {
 
     /** A notification or shortcut that was tapped, until the page it asks for is open. */
     private var asked by mutableStateOf<Intent?>(null)
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        fitToScreen()
+    }
 
     override fun onStart() {
         super.onStart()

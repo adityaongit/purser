@@ -1,6 +1,6 @@
 # Backup
 
-There are three ways to keep a copy, all in **Settings > Backup & restore**.
+There are three ways to keep a copy, all in **Settings > Backup and restore**.
 
 | | What is in it | Where it goes | Restoring |
 |---|---|---|---|

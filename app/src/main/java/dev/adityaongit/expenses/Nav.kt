@@ -30,8 +30,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.ui.book.ActivityScreen
+import dev.adityaongit.expenses.ui.book.BookCategoriesScreen
 import dev.adityaongit.expenses.ui.book.BookScreen
 import dev.adityaongit.expenses.ui.book.BookSettingsScreen
+import dev.adityaongit.expenses.ui.book.EntryFormScreen
 import dev.adityaongit.expenses.ui.book.PartyScreen
 import dev.adityaongit.expenses.ui.entry.EntryEditScreen
 import dev.adityaongit.expenses.ui.entry.EntryScreen
@@ -44,7 +46,10 @@ import dev.adityaongit.expenses.ui.kit.rememberBackdrop
 import dev.adityaongit.expenses.ui.report.ReportScreen
 import dev.adityaongit.expenses.ui.settings.AccountScreen
 import dev.adityaongit.expenses.ui.settings.AccountsScreen
+import dev.adityaongit.expenses.ui.settings.AppearanceScreen
 import dev.adityaongit.expenses.ui.settings.AutoLogScreen
+import dev.adityaongit.expenses.ui.settings.BackupScreen
+import dev.adityaongit.expenses.ui.settings.GeneralScreen
 import dev.adityaongit.expenses.ui.settings.RepeatsScreen
 import dev.adityaongit.expenses.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.first
@@ -58,9 +63,19 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class BookSettingsRoute(val id: String)
 
+@Serializable data class BookCategoriesRoute(val id: String)
+
+@Serializable data class EntryFormRoute(val id: String)
+
 @Serializable object AutoLogRoute
 
 @Serializable object SettingsRoute
+
+@Serializable object GeneralRoute
+
+@Serializable object AppearanceRoute
+
+@Serializable object BackupRoute
 
 @Serializable object AccountsRoute
 
@@ -114,6 +129,9 @@ fun AppNav(asked: Intent?, done: () -> Unit) {
         ) {
             composable<HomeRoute> { HomeScreen(nav) }
             composable<SettingsRoute> { SettingsScreen(nav) }
+            composable<GeneralRoute> { GeneralScreen(nav) }
+            composable<AppearanceRoute> { AppearanceScreen(nav) }
+            composable<BackupRoute> { BackupScreen(nav) }
             composable<AutoLogRoute> { AutoLogScreen(nav) }
             composable<AccountsRoute> { AccountsScreen(nav) }
             composable<AccountRoute> {
@@ -132,6 +150,14 @@ fun AppNav(asked: Intent?, done: () -> Unit) {
             composable<BookSettingsRoute> {
                 val id = it.toRoute<BookSettingsRoute>().id
                 BookSettingsScreen(id, nav)
+            }
+            composable<BookCategoriesRoute> {
+                val id = it.toRoute<BookCategoriesRoute>().id
+                BookCategoriesScreen(id, nav)
+            }
+            composable<EntryFormRoute> {
+                val id = it.toRoute<EntryFormRoute>().id
+                EntryFormScreen(id, nav)
             }
             composable<EntryRoute> {
                 val r = it.toRoute<EntryRoute>()
