@@ -323,8 +323,10 @@ class AutoLog(private val app: App, private val guess: (who: String, kind: Kind)
 
     private suspend fun add(m: Message, pay: Payment, chosen: Book): Entry {
         val parties = store.allParties().first()
-        val bookId = bookFor(pay.who, parties, chosen.id)
-        val book = if (bookId == chosen.id) chosen else store.book(bookId).first() ?: chosen
+        val books = store.books().first()
+        val account = store.accounts().first().find { it.name == pay.account }
+        val own = books.find { it.id == account?.bookId }
+        val book = bookFor(pay.who, parties, books, own, usual = chosen)
         // Paying someone who is a party of the book settles what you owe them.
         val party = parties.find {
             it.bookId == book.id && it.name.equals(pay.who, ignoreCase = true)

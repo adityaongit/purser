@@ -25,9 +25,9 @@ import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.ui.category.CategoryDisc
 import dev.adityaongit.expenses.ui.entry.Way
 import dev.adityaongit.expenses.ui.entry.waysToPay
+import dev.adityaongit.expenses.ui.home.BookSheet
 import dev.adityaongit.expenses.ui.home.icon
 import dev.adityaongit.expenses.ui.kit.BarAction
-import dev.adityaongit.expenses.ui.kit.BookIcon
 import dev.adityaongit.expenses.ui.kit.Choice
 import dev.adityaongit.expenses.ui.kit.ChoiceSheet
 import dev.adityaongit.expenses.ui.kit.FloatingBar
@@ -83,13 +83,8 @@ fun BulkBar(book: Book, picked: List<Entry>, onDone: () -> Unit) {
                 onDone()
             }
         Bulk.Move ->
-            ChoiceSheet(
-                "Move ${entriesLabel(picked.size)} to",
-                others.map { Choice(it.name, leading = { BookIcon(it) }) },
-                current = -1,
-                onClose,
-            ) {
-                app.moveAll(picked, book, others[it], notifier)
+            BookSheet("Move ${entriesLabel(picked.size)} to", others, onClose) {
+                app.moveAll(picked, book, it, notifier)
                 onDone()
             }
         null -> {}

@@ -9,15 +9,12 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,17 +36,16 @@ import com.adamglin.phosphoricons.bold.Bell
 import com.adamglin.phosphoricons.bold.BellRinging
 import com.adamglin.phosphoricons.bold.BookOpen
 import com.adamglin.phosphoricons.bold.ChatText
-import com.adamglin.phosphoricons.bold.FunnelSimple
+import com.adamglin.phosphoricons.bold.CreditCard
 import com.adamglin.phosphoricons.bold.Lightning
-import com.adamglin.phosphoricons.bold.Lock
 import com.adamglin.phosphoricons.bold.Money
-import com.adamglin.phosphoricons.bold.Plus
-import com.adamglin.phosphoricons.bold.Receipt
 import dev.adityaongit.expenses.APP_NAME
+import dev.adityaongit.expenses.AccountsRoute
 import dev.adityaongit.expenses.EntryRoute
 import dev.adityaongit.expenses.LocalApp
 import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.canNotify
+import dev.adityaongit.expenses.data.Account
 import dev.adityaongit.expenses.data.AutoLogAccess
 import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.data.Capture
@@ -60,12 +56,8 @@ import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.ui.category.CategoryDisc
 import dev.adityaongit.expenses.ui.category.guessCategory
 import dev.adityaongit.expenses.ui.entry.sign
-import dev.adityaongit.expenses.ui.home.make
-import dev.adityaongit.expenses.ui.home.newBook
+import dev.adityaongit.expenses.ui.home.BookSheet
 import dev.adityaongit.expenses.ui.kit.Avatar
-import dev.adityaongit.expenses.ui.kit.BookIcon
-import dev.adityaongit.expenses.ui.kit.Choice
-import dev.adityaongit.expenses.ui.kit.ChoiceSheet
 import dev.adityaongit.expenses.ui.kit.GroupHeader
 import dev.adityaongit.expenses.ui.kit.Hint
 import dev.adityaongit.expenses.ui.kit.LargeTitle
@@ -77,6 +69,7 @@ import dev.adityaongit.expenses.ui.kit.Screen
 import dev.adityaongit.expenses.ui.kit.SettingRow
 import dev.adityaongit.expenses.ui.kit.ToggleRow
 import dev.adityaongit.expenses.ui.kit.ago
+import dev.adityaongit.expenses.ui.kit.bankLogo
 import dev.adityaongit.expenses.ui.kit.listPadding
 import dev.adityaongit.expenses.ui.kit.shopLogo
 import dev.adityaongit.expenses.ui.kit.watch
@@ -99,7 +92,10 @@ fun AutoLogScreen(nav: NavController) {
             .distinctBy { it.entryId }
             .take(RECENT)
     val access = rememberAccess()
+    val accounts = watch(initial = emptyList()) { app.store.accounts() }
     var choosing by remember { mutableStateOf(false) }
+    // The account whose own book is being chosen.
+    var choosingFor by remember { mutableStateOf<Account?>(null) }
     val book = books.find { it.id == prefs.autoLogBook }
     val ask = access.rememberAsk { if (book == null) choosing = true }
 
@@ -107,21 +103,14 @@ fun AutoLogScreen(nav: NavController) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(pad)) {
             item {
                 LargeTitle("Auto-log payments")
-                Text(
+                val missing =
                     when {
-                        !prefs.autoLog ->
-                            "$APP_NAME reads payment messages from your bank and UPI apps, " +
-                                "and writes the entry for you."
+                        !prefs.autoLog -> "Turns payment messages from your bank into entries."
                         !access.any -> "One step left: let $APP_NAME read bank SMS."
                         book == null -> "One step left: choose the book to log to."
-                        else ->
-                            "On. New payments go to ${book.name}, or to the book that has the " +
-                                "person as a party."
-                    },
-                    Modifier.padding(bottom = 18.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                        else -> null
+                    }
+                if (missing != null) Hint(missing, Modifier.padding(bottom = 12.dp))
             }
             item {
                 PageRow {
@@ -136,35 +125,41 @@ fun AutoLogScreen(nav: NavController) {
                         else if (on && book == null) choosing = true
                     }
                 }
-                if (prefs.autoLog) AccessRows(access, ask, book) { choosing = true }
+                if (prefs.autoLog) AccessRows(access, ask)
             }
             if (prefs.autoLog) item { AccessHelp(access) }
-            item { Promises() }
+            if (prefs.autoLog)
+                item {
+                    Destinations(books, book, accounts, nav, { choosing = true }) {
+                        choosingFor = it
+                    }
+                }
             if (read.isNotEmpty()) item { GroupHeader("Recently read") }
             items(read, key = { it.id }) { CaptureRow(it, nav) }
-            if (read.isEmpty() && prefs.autoLog && access.any && book != null)
-                item { Hint("Payments show here as they are read.", Modifier.padding(16.dp)) }
         }
     }
 
     if (choosing)
-        ChoiceSheet(
-            "Log payments to",
-            books.map { Choice(it.name, leading = { BookIcon(it) }) },
-            books.indexOf(book),
-            onDismiss = { choosing = false },
-            newLabel = "New book",
-            newIcon = PhosphorIcons.Bold.Plus,
-            onNew = { name ->
-                val new = newBook(name, books, prefs.business)
-                app.make(new)
-                prefs.autoLogBook = new.id
-                choosing = false
-            },
-        ) {
-            prefs.autoLogBook = books[it].id
+        BookSheet("Log payments to", books, { choosing = false }, book, canAdd = true) {
+            prefs.autoLogBook = it.id
             choosing = false
         }
+    choosingFor?.let { account ->
+        fun choose(own: Book?) {
+            app.write { save(account.copy(bookId = own?.id)) }
+            choosingFor = null
+        }
+        BookSheet(
+            "Log ${account.name.shortAccount()} to",
+            books,
+            { choosingFor = null },
+            books.find { it.id == account.bookId },
+            canAdd = true,
+            onDefault = { choose(null) },
+        ) {
+            choose(it)
+        }
+    }
 }
 
 private val SmsAndNotify =
@@ -240,14 +235,9 @@ private fun rememberOpen(): (Intent) -> Unit {
     }
 }
 
-/** What auto-log needs, one row each, and the book it writes to. */
+/** What auto-log needs, one row each. */
 @Composable
-private fun AccessRows(
-    access: Access,
-    ask: (List<String>) -> Unit,
-    book: Book?,
-    onChooseBook: () -> Unit,
-) {
+private fun AccessRows(access: Access, ask: (List<String>) -> Unit) {
     val context = LocalContext.current
     val open = rememberOpen()
 
@@ -278,7 +268,62 @@ private fun AccessRows(
             )
         else ask(listOf(Manifest.permission.POST_NOTIFICATIONS))
     }
-    Need(PhosphorIcons.Bold.BookOpen, "Log to", book?.name ?: "Choose", onChooseBook)
+}
+
+/**
+ * The book payments go to, and the accounts that have one of their own: with a bank account for the
+ * shop and one for home, each fills its own business.
+ */
+@Composable
+private fun Destinations(
+    books: List<Book>,
+    usual: Book?,
+    accounts: List<Account>,
+    nav: NavController,
+    onChoose: () -> Unit,
+    onChooseFor: (Account) -> Unit,
+) {
+    val app = LocalApp.current
+    val businesses = watch(initial = emptyList()) { app.store.businesses() }
+    fun place(book: Book): String {
+        val business = businesses.find { it.id == book.businessId }
+        return if (businesses.size > 1 && business != null) "${business.name} · ${book.name}"
+        else book.name
+    }
+
+    GroupHeader("Log to")
+    PageRow(onClick = onChoose) {
+        SettingRow(
+            PhosphorIcons.Bold.BookOpen,
+            "Default",
+            usual?.let(::place),
+            value = if (usual == null) "Choose" else null,
+            arrow = true,
+        )
+    }
+    accounts.forEach { account ->
+        val own = books.find { it.id == account.bookId }
+        PageRow(onClick = { onChooseFor(account) }) {
+            SettingRow(
+                PhosphorIcons.Bold.CreditCard,
+                account.name.shortAccount(),
+                own?.let(::place),
+                value = if (own == null) "Default" else null,
+                arrow = true,
+                logo = bankLogo(account.name),
+            )
+        }
+    }
+    // Without a saved account there is nothing to tell one business's payments by.
+    if (accounts.isEmpty() && businesses.size > 1)
+        PageRow(onClick = { nav.navigate(AccountsRoute) }) {
+            SettingRow(
+                PhosphorIcons.Bold.CreditCard,
+                "Choose by account",
+                value = "Add account",
+                arrow = true,
+            )
+        }
 }
 
 /** The ways past what newer Androids put in between. */
@@ -323,38 +368,6 @@ private fun HelpCard(title: String, text: String, action: String, onClick: () ->
                 Text(action)
             }
         }
-    }
-}
-
-/** What auto-log does with messages, and what it never does. */
-@Composable
-private fun Promises() {
-    GroupHeader("What it reads")
-    Column {
-        Promise(PhosphorIcons.Bold.Lock, "Everything stays on this phone")
-        Promise(
-            PhosphorIcons.Bold.FunnelSimple,
-            "Only new bank SMS and payment apps. Chats, OTPs and offers are never saved",
-        )
-        Promise(
-            PhosphorIcons.Bold.Receipt,
-            "The original message is kept with each entry as proof",
-        )
-    }
-}
-
-@Composable
-private fun Promise(icon: ImageVector, text: String) {
-    Row(
-        Modifier.padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            text,
-            Modifier.weight(1f).padding(top = 2.dp),
-            style = MaterialTheme.typography.bodyMedium,
-        )
     }
 }
 

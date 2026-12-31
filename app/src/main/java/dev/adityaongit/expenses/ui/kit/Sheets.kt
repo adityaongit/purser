@@ -250,21 +250,7 @@ fun ChoiceSheet(
         choices.withIndex().filter { q.isEmpty() || it.value.label.contains(q, ignoreCase = true) }
     Sheet(title, onDismiss) {
         if (choices.size > 7 || onNew != null)
-            TextField(
-                query,
-                { query = it },
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                placeholder = { Text(if (onNew != null) "Search or add new" else "Search") },
-                leadingIcon = { Icon(PhosphorIcons.Bold.MagnifyingGlass, null) },
-                singleLine = true,
-                shape = CircleShape,
-                colors = fieldColors(),
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = KeyboardCapitalization.Words,
-                        imeAction = ImeAction.Done,
-                    ),
-            )
+            SearchField(query, if (onNew != null) "Search or add new" else "Search") { query = it }
         LazyColumn(contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)) {
             if (
                 onNew != null &&
@@ -286,6 +272,26 @@ fun ChoiceSheet(
             items(shown, key = { it.index }) { (i, c) -> ChoiceRow(c, i == current) { onPick(i) } }
         }
     }
+}
+
+/** The search box over a list in a sheet. */
+@Composable
+fun SearchField(query: String, hint: String, onChange: (String) -> Unit) {
+    TextField(
+        query,
+        onChange,
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        placeholder = { Text(hint) },
+        leadingIcon = { Icon(PhosphorIcons.Bold.MagnifyingGlass, null) },
+        singleLine = true,
+        shape = CircleShape,
+        colors = fieldColors(),
+        keyboardOptions =
+            KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Done,
+            ),
+    )
 }
 
 /** One of a list of choices, tinted and ticked when it is the current one. */

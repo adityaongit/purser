@@ -28,7 +28,7 @@ flowchart TD
   Y -->|yes| V[Confirms that entry]
   Y -->|no| W{Which book?}
   W -->|payee is a party in exactly one book| P[That book, and lowers what you owe them]
-  W -->|anyone else| R[The book in Log to. Category: last used for this shop, else guessed from its name]
+  W -->|anyone else| R[The account's own book, else the default one. Category: last used for this shop, else guessed from its name]
   P --> T[Notification: what was logged, and where]
   R --> T
 ```
@@ -42,9 +42,13 @@ flowchart TD
 
 ## Which book
 
-1. The book picked in **Log to**.
-2. Except when the person paid is a party in exactly one other book. Then it goes there (`bookFor` in `PaymentParser.kt`).
-3. If several books have that person, the **Log to** book is used.
+**Log to** on the Auto-log page has a default book and, under it, each saved account. An account can have a book of its own, in any business: with one bank account for the shop and one for home, each fills its own business.
+
+For each payment (`bookFor` in `PaymentParser.kt`):
+
+1. It starts with the account's own book, or the default one when it has none.
+2. If the person paid is a party in exactly one other book, it goes there. Money of an account with its own book stays in that book's business.
+3. If several books have that person, step 1 decides.
 
 An entry in the wrong book can be moved from its page.
 

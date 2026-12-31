@@ -420,16 +420,18 @@ fun Payment.narration(): String =
         .joinToString("\n")
 
 /**
- * The book a payment to [who] goes to: the one book that has them as a party, so the caterer's
- * payment lands in the wedding. Otherwise, or when several books do, it is the [chosen] one.
+ * The book a payment to [who] goes to. An account's [own] book comes before the [usual] one. The
+ * one book that has them as a party comes before both, so the caterer's payment lands in the
+ * wedding; but money of an account with its own book stays in that business.
  */
-fun bookFor(who: String, parties: List<Party>, chosen: String): String {
-    val books =
+fun bookFor(who: String, parties: List<Party>, books: List<Book>, own: Book?, usual: Book): Book {
+    val start = own ?: usual
+    val known =
         parties
             .filter { who.isNotBlank() && it.name.trim().equals(who.trim(), ignoreCase = true) }
             .map { it.bookId }
-            .distinct()
-    return if (chosen in books) chosen else books.singleOrNull() ?: chosen
+    val fits = books.filter { it.id in known && (own == null || it.businessId == own.businessId) }
+    return if (start in fits) start else fits.singleOrNull() ?: start
 }
 
 private fun digitsOf(account: String) = account.substringAfter("··", "").filter { it.isDigit() }

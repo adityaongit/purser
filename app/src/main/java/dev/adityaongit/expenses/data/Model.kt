@@ -205,6 +205,8 @@ data class Account(
     /** Paise in it at [balanceAt], below zero for what a card has to pay. Null when never set. */
     val balance: Long? = null,
     val balanceAt: Long? = null,
+    /** The book its payments are auto-logged to. Null for the default one. */
+    val bookId: String? = null,
 )
 
 /**

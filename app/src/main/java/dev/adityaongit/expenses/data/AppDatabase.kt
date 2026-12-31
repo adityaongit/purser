@@ -67,12 +67,13 @@ private fun addFirstBusiness(db: SupportSQLiteDatabase) =
 const val DB_NAME = "expenses.db"
 
 /** The database schema version, also written into full backups. */
-const val DB_VERSION = 9
+const val DB_VERSION = 10
 
 // Version 2 added Entry.mode and Entry.photo, version 4 Entry.time and the activity table,
 // version 6 Entry.account and the captures table, version 7 accounts and category_looks,
 // version 8 Entry.toAccount, Entry.repeatId and the repeats table, version 9 Party.phone,
-// Entry.splitId, Account.balance and Capture.sender: Room migrates those on its own.
+// Entry.splitId, Account.balance and Capture.sender, version 10 Account.bookId: Room migrates those
+// on its own.
 @Database(
     entities =
         [
@@ -95,6 +96,7 @@ const val DB_VERSION = 9
             AutoMigration(from = 6, to = 7),
             AutoMigration(from = 7, to = 8),
             AutoMigration(from = 8, to = 9),
+            AutoMigration(from = 9, to = 10),
         ],
 )
 abstract class AppDatabase : RoomDatabase() {

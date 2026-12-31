@@ -25,7 +25,6 @@ import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.ui.kit.AddRow
 import dev.adityaongit.expenses.ui.kit.GroupHeader
-import dev.adityaongit.expenses.ui.kit.Hint
 import dev.adityaongit.expenses.ui.kit.LargeTitle
 import dev.adityaongit.expenses.ui.kit.MoneyRow
 import dev.adityaongit.expenses.ui.kit.PageRow
@@ -62,11 +61,6 @@ fun AccountsScreen(nav: NavController) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(pad)) {
             item {
                 LargeTitle("Accounts")
-                Hint(
-                    "They come first when you choose how you paid, and messages from your bank " +
-                        "are matched to them by the last digits.",
-                    Modifier.padding(bottom = 12.dp),
-                )
                 if (balances.isNotEmpty()) BalanceSums(balances)
             }
             items(listOf(cash) + saved, key = { "s:${it.name}" }) { a ->

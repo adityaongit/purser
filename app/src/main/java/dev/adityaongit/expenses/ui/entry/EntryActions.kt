@@ -28,9 +28,7 @@ import dev.adityaongit.expenses.data.Party
 import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.data.opposite
-import dev.adityaongit.expenses.ui.kit.BookIcon
-import dev.adityaongit.expenses.ui.kit.Choice
-import dev.adityaongit.expenses.ui.kit.ChoiceSheet
+import dev.adityaongit.expenses.ui.home.BookSheet
 import dev.adityaongit.expenses.ui.kit.Hint
 import dev.adityaongit.expenses.ui.kit.LocalNotifier
 import dev.adityaongit.expenses.ui.kit.Notifier
@@ -108,13 +106,7 @@ fun EntryActions(
     val notifier = LocalNotifier.current
     var put by remember { mutableStateOf<Put?>(null) }
     put?.let { chosen ->
-        ChoiceSheet(
-            chosen.title,
-            others.map { Choice(it.name, leading = { BookIcon(it) }) },
-            current = -1,
-            onDismiss,
-        ) {
-            val target = others[it]
+        BookSheet(chosen.title, others, onDismiss) { target ->
             app.write {
                 putEntries(
                     listOf(entry),

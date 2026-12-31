@@ -411,19 +411,42 @@ class PaymentParserTest {
         )
     }
 
+    private fun book(id: String, business: String) =
+        Book(id = id, name = id, settingsJson = "{}", businessId = business)
+
+    private val everyday = book("everyday", "personal")
+    private val wedding = book("wedding", "personal")
+    private val counter = book("counter", "shop")
+    private val stock = book("stock", "shop")
+    private val books = listOf(everyday, wedding, counter, stock)
+
     @Test
     fun `a payment goes to the one book that knows the person`() {
         val parties =
             listOf(
                 Party(bookId = "wedding", name = "Annapurna Caterers"),
-                Party(bookId = "home", name = "Raju"),
-                Party(bookId = "shop", name = "Raju"),
+                Party(bookId = "wedding", name = "Raju"),
+                Party(bookId = "stock", name = "Raju"),
             )
-        assertEquals("wedding", bookFor("ANNAPURNA CATERERS", parties, "everyday"))
-        assertEquals("everyday", bookFor("Swiggy", parties, "everyday"))
-        assertEquals("two books know Raju", "everyday", bookFor("Raju", parties, "everyday"))
-        assertEquals("shop", bookFor("Raju", parties, "shop"))
-        assertEquals("everyday", bookFor("", parties, "everyday"))
+        fun to(who: String, usual: Book) = bookFor(who, parties, books, own = null, usual)
+        assertEquals(wedding, to("ANNAPURNA CATERERS", everyday))
+        assertEquals(everyday, to("Swiggy", everyday))
+        assertEquals("two books know Raju", everyday, to("Raju", everyday))
+        assertEquals(stock, to("Raju", stock))
+        assertEquals(everyday, to("", everyday))
+    }
+
+    @Test
+    fun `an account with its own book keeps to that business`() {
+        val parties =
+            listOf(
+                Party(bookId = "wedding", name = "Annapurna Caterers"),
+                Party(bookId = "stock", name = "Amul"),
+            )
+        fun to(who: String) = bookFor(who, parties, books, own = counter, usual = everyday)
+        assertEquals(counter, to("Swiggy"))
+        assertEquals("a party in the same business", stock, to("Amul"))
+        assertEquals("a party in another business", counter, to("Annapurna Caterers"))
     }
 
     @Test
