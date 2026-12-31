@@ -84,8 +84,8 @@ import dev.adityaongit.expenses.ui.theme.Money
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** How many of the messages read last are listed. */
-private const val RECENT = 50
+/** How many of the payments read last are listed. */
+private const val RECENT = 10
 
 /** Turns reading payment messages on, picks the book they go to, and shows what was read. */
 @Composable
@@ -93,7 +93,11 @@ fun AutoLogScreen(nav: NavController) {
     val app = LocalApp.current
     val prefs = app.prefs
     val books = watch(initial = emptyList()) { app.store.books() }
-    val read = watch(initial = emptyList()) { app.store.captures(RECENT) }
+    // The bank, its app and the UPI app can each tell of one payment: list it once.
+    val read =
+        watch(initial = emptyList()) { app.store.captures(RECENT * 3) }
+            .distinctBy { it.entryId }
+            .take(RECENT)
     val access = rememberAccess()
     var choosing by remember { mutableStateOf(false) }
     val book = books.find { it.id == prefs.autoLogBook }
@@ -137,8 +141,7 @@ fun AutoLogScreen(nav: NavController) {
             if (prefs.autoLog) item { AccessHelp(access) }
             item { Promises() }
             if (read.isNotEmpty()) item { GroupHeader("Recently read") }
-            // Two messages about one payment share an entry, so list it once.
-            items(read.distinctBy { it.entryId }, key = { it.id }) { CaptureRow(it, nav) }
+            items(read, key = { it.id }) { CaptureRow(it, nav) }
             if (read.isEmpty() && prefs.autoLog && access.any && book != null)
                 item { Hint("Payments show here as they are read.", Modifier.padding(16.dp)) }
         }
