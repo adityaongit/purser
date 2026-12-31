@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files shared with other apps: the camera writes a bill photo here, and share sends PDF reports from here. -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+    <cache-path name="reports" path="reports/" />
+</paths>

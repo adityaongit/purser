@@ -1,0 +1,308 @@
+SBI|State Bank of India
+HDFC Bank|HDFC Bank
+ICICI Bank|ICICI Bank
+Axis Bank|Axis Bank
+Kotak|Kotak Mahindra Bank
+PNB|Punjab National Bank
+Bank of Baroda|Bank of Baroda
+Union Bank|Union Bank of India
+Canara Bank|Canara Bank
+IDFC FIRST|IDFC FIRST Bank
+IndusInd|IndusInd Bank
+Yes Bank|Yes Bank
+Federal Bank|Federal Bank
+AU Bank|AU Small Finance Bank
+RBL Bank|RBL Bank
+IDBI Bank|IDBI Bank
+Indian Bank|Indian Bank
+Bank of India|Bank of India
+Central Bank|Central Bank of India
+Indian Overseas|Indian Overseas Bank
+Bandhan Bank|Bandhan Bank
+South Indian Bank|South Indian Bank
+Karnataka Bank|Karnataka Bank
+HSBC|HSBC Bank
+StanChart|Standard Chartered Bank
+Amex|American Express
+DBS|DBS Bank
+OneCard|OneCard
+A.P. Mahesh Co-operative Urban Bank
+A.P. Raja Rajeswari Mahila Co-operative Urban Bank
+Abhinav Sahakari Bank
+Abhyudaya Co-operative Bank
+Adarsh Co-operative Bank
+Adarsh Co-operative Urban Bank
+Agrasen Co-operative Urban Bank
+Ahmedabad District Co-operative Bank
+Ahmedabad Mercantile Co-operative Bank
+Ahmednagar Shahar Sahakari Bank Maryadit
+Airtel Payments Bank
+Ajantha Urban Co-operative Bank
+Akhand Anand Co-operative Bank
+Akola District Central Co-operative Bank
+Akola Janata Commercial Co-operative Bank
+Ambajogai Peoples Co-operative Bank
+Amreli Jilla Madhyastha Sahakari Bank
+Anand Mercantile Co-operative Bank
+Andhra Pradesh State Co-operative Bank
+Andhra Pragathi Grameena Bank
+Apna Sahakari Bank
+Arunachal Pradesh Rural Bank
+Assam Gramin Vikash Bank
+Associate Co-operative Bank
+Balotra Urban Co-operative Bank
+Banaskantha District Central Co-operative Bank
+Bank of America
+Bank of Maharashtra
+Baran Nagrik Bank
+Baroda Central Co-operative Bank
+Baroda City Co-operative Bank
+Baroda Gujarat Gramin Bank
+Baroda Uttar Pradesh Gramin Bank
+Bassein Catholic Co-operative Bank
+Bellary District Co-operative Central Bank
+Bhadradri Co-operative Urban Bank
+Bhagyodaya Co-operative Bank
+Bharat Co-operative Bank
+Bhavana Rishi Co-operative Urban Bank
+Bhavnagar District Co-operative Bank
+Bhilwara Urban Co-operative Bank
+Bhuj Commercial Co-operative Bank
+Bicholim Urban Co-operative Bank
+Bombay Mercantile Co-operative Bank
+Business Co-operative Bank
+Capital Small Finance Bank
+Chaitanya Godavari Grameena Bank
+Chartered Sahakari Bank Niyamitha
+Chembur Nagarik Sahakari Bank
+Chhattisgarh Rajya Sahakari Bank Mydt
+Chittorgarh Urban Co-operative Bank
+Citi Bank
+Citizen Co-operative Bank
+Citizens Co-operative Bank
+City Union Bank
+Co-operative Bank of Mehsana
+Coastal Local Area Bank
+Colour Merchant's Co-operative Bank
+Commercial Co-operative Bank
+Cosmos Co-operative Bank
+CSB Bank
+Dahod Urban Co-operative Bank
+Dakshin Bihar Gramin Bank
+Dapoli Urban Co-operative Bank
+Darussalam Co-operative Urban Bank
+Dattatraya Maharaj Kalambe Jaoli Sahakari Bank
+Dausa Urban Co-operative Bank
+DCB Bank
+Deendayal Nagari Sahakari Bank
+Deutsche Bank
+Dhanlaxmi Bank
+Dombivli Nagari Sahakari Bank
+Eenadu Co-operative Urban Bank
+Equitas Small Finance Bank
+Financial Co-operative Bank
+Fingrowth Co-operative Bank
+Fino Payments Bank
+Gadchiroli District Central Co-operative Bank
+Gandevi People's Co-operative Bank
+Gandhinagar Nagrik Co-operative Bank
+Gayatri Co-operative Urban Bank
+Godhra Urban Co-operative Bank
+Gopinath Patil Parsik Janata Sahakari Bank
+Greater Bombay Co-operative Bank
+Gujarat Ambuja Co-operative Bank
+Gujarat State Co-operative Bank
+Guntur Co-operative Urban Bank
+Hasti Co-operative Bank
+Himachal Pradesh Gramin Bank
+Himatnagar Nagarik Sahakari Bank
+Hutatma Sahakari Bank
+India Post Payments Bank
+Indore Cloth Market Co-operative Bank
+Indore Paraspar Sahakari Bank
+Indore Premier Co-operative Bank
+J&K Grameen Bank
+Jalgaon Janata Bank
+Jalgaon Peoples Co-operative Bank
+Jalna Merchants Co-operative Bank
+Jammu and Kashmir Bank
+Jana Small Finance Bank
+Janakalyan Sahakari Bank
+Janaseva Sahakari Bank, Pune
+Janata Sahakari Bank (Pune)
+Janata Sahakari Bank Ajara
+Jharkhand Rajya Gramin Bank
+Jijamata Mahila Sahakari Bank
+Jila Kendriya Bank Maryadit Khargone
+Jila Sahakari Kendriya Bank Maryadit Raipur
+Jila Sahakari Kendriya Bank Mydt Durg
+Jio Payments Bank
+Jivan Commercial Co-operative Bank
+Jodhpur Nagrik Sahakari Bank
+Junagadh Commercial Co-operative Bank
+Junagadh Jilla Sahakari Bank
+Kaira District Central Co-operative Bank
+Kakatiya Co-operative Urban Bank
+Kallappanna Awade Ichalkaranji Janata Sahakari Bank
+Kalupur Commercial Co-operative Bank
+Kalyan Janata Sahakari Bank
+Kanakamahalakshmi Co-operative Bank
+Kankaria Mainagar Nagrik Sahakari Bank
+Karimnagar District Co-operative Central Bank
+Karnataka Mahila Sahakari Bank
+Karnataka State Co-operative Apex Bank
+Karnataka Vikas Grameena Bank
+Karnavati Co-operative Bank
+Karur Vysya Bank
+Kerala Gramin Bank
+Khamgaon Urban Co-operative Bank
+Kodinar Taluka Co-operative Banking Union
+Kodungallur Town Co-operative Bank
+Kokan Mercantile Co-operative Bank
+Kolhapur District Central Co-operative Bank
+Kolhapur Mahila Sahakari Bank
+Kopargaon Peoples Co-operative Bank
+Kottakkal Co-operative Urban Bank
+Kranthi Co-operative Urban Bank
+Krishna Bhima Samruddhi Local Area Bank
+Lonavala Sahakari Bank
+Madhya Pradesh Rajya Sahakari Bank Maryadit
+Mahanagar Co-operative Bank
+Mahanagar Nagrik Sahakari Bank Maryadit
+Maharashtra State Co-operative Bank
+Mahaveer Co-operative Bank
+Mahaveer Co-operative Urban Bank
+Mahesh Sahakari Bank Pune
+Mahila Nagrik Sahakari Bank Maryadit Mahasamund
+Malviya Urban Co-operative Bank
+Manipur Rural Bank
+Mann Deshi Mahila Sahakari Bank
+Mansing Co-operative Bank
+Manvi Pattana Souharda Sahakari Bank Ni
+Maratha Co-operative Bank
+Meghalaya Rural Bank
+Mehsana Urban Co-operative Bank
+Merchants Souharda Sahakara Bank Niyamitha
+Mizoram Rural Bank
+Modasa Nagarik Sahakari Bank
+Municipal Co-operative Bank
+Muslim Co-operative Bank
+Nagrik Sahakari Bank Maryadit Gwalior
+Nagrik Sahakari Bank, Vidisha
+Nainital Bank
+Nandura Urban Co-operative Bank Nandura
+Naroda Nagrik Co-operative Bank
+National Co-operative Bank
+Navi Mumbai Co-operative Bank
+New Urban Co-operative Bank Rampur
+NKGSB Co-operative Bank
+North East Small Finance Bank
+NSDL Payments Bank
+Nutan Nagarik Sahakari Bank
+P. D. Patilsaheb Sahakari Bank
+Pali Urban Co-operative Bank
+Palus Sahakari Bank
+Panchmahal District Co-operative Bank
+Paschim Banga Gramin Bank
+Patan Nagarik Sahakari Bank
+People's Urban Co-operative Bank
+Pimpalgaon Merchants Co-operative Bank
+Pochampally Co-operative Urban Bank
+Poornawadi Nagrik Sahakari Bank
+Pragathi Krishna Gramin Bank
+Prathama UP Gramin Bank
+Prime Co-operative Bank
+Priyadarshani Nagari Sahakari Bank Jalna
+Pune Cantonment Sahakari Bank
+Pune People's Co-operative Bank
+Pune Urban Co-operative Bank
+Punjab & Sind Bank
+Punjab Gramin Bank
+Rajasthan State Co-operative Bank
+Rajkot Commercial Co-operative Bank
+Rajkot Nagarik Sahakari Bank
+Rajkot Peoples Co-operative Bank
+Rani Channamma Mahila Sahakari Bank
+S.S.K Co-operative Bank
+Sabarkantha District Central Co-operative Bank
+Sadhana Sahakari Bank
+Sadhana Sahakari Bank Pune
+Saibaba Nagari Sahakari Bank
+Samata Sahakari Bank
+Samruddhi Co-operative Bank
+Sandur Pattana Souharda Sahakari Bank Niyamitha
+Sangamner Merchants Co-operative Bank
+Saraswat Co-operative Bank
+Sardar Bhiladwala Pardi People's Co-operative Bank
+Sardar Vallabhbhai Sahakari Bank
+Sarva Haryana Gramin Bank
+Sarvodaya Commercial Co-operative Bank
+Sarvodaya Nagrik Sahakari Bank
+Saurashtra Co-operative Bank
+Saurashtra Gramin Bank
+SBM Bank
+Sharad Sahakari Bank
+Shree Basaveshwar Urban Co-operative Bank
+Shree Dharati Co-operative Bank
+Shree Kadi Nagarik Sahakari Bank
+Shree Mahalaxmi Urban Co-operative Credit Bank
+Shree Mahavir Sahakari Bank
+Shree Panchganga Nagari Sahakari Bank
+Shree Warana Sahakari Bank
+Shri Arihant Co-operative Bank
+Shri Basaveshwar Sahakari Bank Bagalkot
+Shri Bharat Urban Co-operative Bank Jaysingpur
+Shri Chhatrapati Rajashri Shahu Urban Co-operative Bank
+Shri Mahalaxmi Co-operative Bank Kolhapur
+Shri Mahila Sewa Sahakari Bank
+Shri Rajkot District Co-operative Bank
+Shri Veershaiv Co-operative Bank
+Sirsi Urban Sahakari Bank
+Sri Sudha Co-operative Bank
+Sri Vasavamba Co-operative Bank
+Sterling Urban Co-operative Bank
+Suco Souharda Sahakari Bank
+Sudha Co-operative Urban Bank
+Sundarlal Sawaji Urban Co-operative Bank
+Surat District Co-operative Bank
+Surat Mercantile Co-operative Bank
+Surat National Co-operative Bank
+Surat People's Co-operative Bank
+Suryoday Small Finance Bank
+Sutex Co-operative Bank
+Suvarnayug Sahakari Bank
+SVC Co-operative Bank
+Tamilnad Mercantile Bank
+Tamilnadu State Apex Co-operative Bank
+Telangana Grameena Bank
+Telangana State Co-operative Apex Bank
+Thane Bharat Sahakari Bank
+Thane District Central Co-operative Bank
+Tirupati Urban Co-operative Bank
+TJSB Sahakari Bank
+Tripura Gramin Bank
+UCO Bank
+Udaipur Mahila Samridhi Urban Co-operative Bank
+Udaipur Mahila Urban Co-operative Bank
+Udaipur Urban Co-operative Bank
+Ujjivan Small Finance Bank
+Union Co-operative Bank
+Unjha Nagarik Sahakari Bank
+Urban Co-operative Bank Bareilly
+Urban Co-operative Bank Dharangaon
+Utkarsh Small Finance Bank
+Uttarakhand Gramin Bank
+Vaishya Nagari Sahakari Bank
+Vaishya Sahakari Bank Mumbai
+Vallabh Vidyanagar Commercial Bank
+Valmiki Urban Co-operative Bank
+Valsad District Central Co-operative Bank
+Varachha Co-operative Bank
+Vardhaman Mahila Co-operative Urban Bank
+Vasai Vikas Sahakari Bank
+Veerashaiva Sahakari Bank
+Vikas Souharda Co-operative Bank
+Vikramaditya Nagrik Sahakari Bank
+Visakhapatnam Co-operative Bank
+Vishweshwar Sahakari Bank
+Yadagiri Lakshmi Narsimha Swamy Co-operative Urban Bank

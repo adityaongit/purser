@@ -1,87 +1,78 @@
 package dev.adityaongit.expenses
 
-import android.app.Application
-import android.content.SharedPreferences
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import dev.adityaongit.expenses.data.AppDatabase
-import dev.adityaongit.expenses.data.Store
-import dev.adityaongit.expenses.ui.AppTheme
-import dev.adityaongit.expenses.ui.PartyScreen
-import dev.adityaongit.expenses.ui.ProjectScreen
-import dev.adityaongit.expenses.ui.ProjectsScreen
-import dev.adityaongit.expenses.ui.SettingsScreen
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-
-class App : Application() {
-    val store: Store by lazy { AppDatabase.open(this).store() }
-    val prefs: SharedPreferences by lazy { getSharedPreferences("app", MODE_PRIVATE) }
-
-    /** Writes run here, so closing a sheet or leaving a screen never cancels a save. */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-    fun write(block: suspend Store.() -> Unit) {
-        scope.launch { store.block() }
-    }
-}
-
-/** Key of the last opened project, reopened on launch. */
-const val LAST_PROJECT = "lastProject"
-
-val LocalApp = staticCompositionLocalOf<App> { error("App not provided") }
-
-@Serializable object ProjectsRoute
-@Serializable data class ProjectRoute(val id: String)
-@Serializable data class PartyRoute(val projectId: String, val partyId: String)
-@Serializable data class SettingsRoute(val id: String)
+import androidx.compose.ui.Modifier
+import dev.adityaongit.expenses.data.ThemeMode
+import dev.adityaongit.expenses.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
+    private val app
+        get() = application as App
+
+    /** A notification or shortcut that was tapped, until the page it asks for is open. */
+    private var asked by mutableStateOf<Intent?>(null)
+
+    override fun onStart() {
+        super.onStart()
+        lockIfNeeded(app.lock)
+        app.runRepeats()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        app.lock.left()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        asked = intent
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            AppTheme {
-                CompositionLocalProvider(LocalApp provides application as App) { AppNav() }
-            }
-        }
+        hideInRecents(app.lock.on)
+        if (savedInstanceState == null) asked = intent
+        setContent { Themed(app) { AppNav(asked) { asked = null } } }
     }
 }
 
+/** The app's theme, with [content] on its background. */
 @Composable
-private fun AppNav() {
-    val app = LocalApp.current
-    val nav = rememberNavController()
-    NavHost(nav, startDestination = ProjectsRoute) {
-        composable<ProjectsRoute> { ProjectsScreen(open = { nav.navigate(ProjectRoute(it)) }) }
-        composable<ProjectRoute> { ProjectScreen(it.toRoute<ProjectRoute>().id, nav) }
-        composable<PartyRoute> { val r = it.toRoute<PartyRoute>(); PartyScreen(r.projectId, r.partyId, nav) }
-        composable<SettingsRoute> { SettingsScreen(it.toRoute<SettingsRoute>().id, nav) }
+fun ComponentActivity.Themed(app: App, content: @Composable () -> Unit) {
+    val dark =
+        when (app.prefs.theme) {
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Light -> false
+            ThemeMode.Dark -> true
+        }
+    // Bar icons follow the app's theme, which can differ from the system's.
+    DisposableEffect(dark) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+        enableEdgeToEdge(style, style)
+        onDispose {}
     }
-    // Reopen the last project, so someone with one project never sees the list.
-    var reopened by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (reopened) return@LaunchedEffect
-        reopened = true
-        val id = app.prefs.getString(LAST_PROJECT, null) ?: return@LaunchedEffect
-        if (app.store.project(id).first() != null) nav.navigate(ProjectRoute(id))
+    AppTheme(dark, app.prefs.wallpaperColours, black = dark && app.prefs.pureBlack) {
+        // Opaque and in the theme's colour: while one screen fades into the next, this shows
+        // through instead of the window behind, which is white and ignores the app's theme.
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            CompositionLocalProvider(LocalApp provides app, content = content)
+        }
     }
 }

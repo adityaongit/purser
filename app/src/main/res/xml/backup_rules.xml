@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later. The books hold bank messages, so they go to Android's cloud backup only when the phone can encrypt them with its screen lock. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="file" path="restore" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="restore" />
+    </device-transfer>
+</data-extraction-rules>

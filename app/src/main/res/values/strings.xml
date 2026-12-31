@@ -1,0 +1,5 @@
+<resources>
+    <!-- The app's name on the phone. APP_NAME in App.kt is the same name inside the app. -->
+    <string name="app_name">Purser</string>
+    <string name="shortcut_add">Add entry</string>
+</resources>

@@ -1,89 +1,185 @@
 package dev.adityaongit.expenses.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LedgerTest {
-    private fun e(date: String, kind: Kind, amount: Long, party: String? = null, at: Long = 0) =
-        Entry(projectId = "p", date = date, kind = kind, partyId = party, amount = amount, createdAt = at)
+    @Test
+    fun balanceRunsInDateOrderAndUdhaarMovesNoCash() {
+        val rows =
+            listOf(
+                entry("2026-12-02", Kind.OUT, 200_00, at = 5),
+                entry("2026-12-01", Kind.IN, 1000_00, at = 9),
+                entry("2026-12-02", Kind.CREDIT, 5000_00, "shop", at = 6),
+                entry("2026-12-02", Kind.OUT, 50_00, at = 7),
+            )
+        // Newest first; each balance is after that entry.
+        assertEquals(listOf(750_00L, 800_00L, 800_00L, 1000_00L), lines(rows).map { it.balance })
+        assertEquals(
+            listOf(50_00L, 5000_00L, 200_00L, 1000_00L),
+            lines(rows).map { it.entry.amount },
+        )
+    }
 
     @Test
-    fun creditAddsToDueDebitReducesIt() {
-        val rows = listOf(
-            e("2026-12-01", Kind.CREDIT, 50_000_00, "cement"),
-            e("2026-12-02", Kind.DEBIT, 20_000_00, "cement"),
-            e("2026-12-02", Kind.CREDIT, 5_000_00, "steel"),
+    fun udhaarAndReceivedAddToDuePaidLowersIt() {
+        val rows =
+            listOf(
+                entry("2026-12-01", Kind.CREDIT, 50_000_00, "cement"),
+                entry("2026-12-02", Kind.OUT, 20_000_00, "cement"),
+                entry(
+                    "2026-12-03",
+                    Kind.IN,
+                    1_000_00,
+                    "cement",
+                ), // they returned money: you owe that back
+                entry("2026-12-02", Kind.CREDIT, 5_000_00, "steel"),
+                entry("2026-12-02", Kind.OUT, 99_00), // no party: no due
+            )
+        assertEquals(31_000_00L, dues(rows)["cement"])
+        assertEquals(
+            listOf(31_000_00L, 30_000_00L, 50_000_00L),
+            partyLedger("cement", rows).map { it.dueAfter },
         )
-        val lines = ledger("cement", rows, ProjectSettings())
-        assertEquals(listOf(30_000_00L, 50_000_00L), lines.map { it.dueAfter })
-        assertEquals(Balance(50_000_00, 20_000_00), balance(lines))
-        assertEquals(30_000_00L, balance(lines).due)
     }
 
     @Test
     fun sameDateTakenBeforePaidEvenWhenPaidWasEnteredFirst() {
-        val rows = listOf(
-            e("2026-12-01", Kind.DEBIT, 100_00, "v", at = 1),
-            e("2026-12-01", Kind.CREDIT, 300_00, "v", at = 2),
+        val rows =
+            listOf(
+                entry("2026-12-01", Kind.OUT, 100_00, "v", at = 1),
+                entry("2026-12-01", Kind.CREDIT, 300_00, "v", at = 2),
+            )
+        // Taken 300 (due 300), then paid 100 (due 200). Newest first:
+        assertEquals(listOf(200_00L, 300_00L), partyLedger("v", rows).map { it.dueAfter })
+    }
+
+    @Test
+    fun searchMatchesWordsAmountsPartyAndType() {
+        val x =
+            entry("2026-12-01", Kind.OUT, 1250_00, "shop")
+                .copy(note = "Cement bags", mode = PayMode.UPI)
+        assertEquals(true, x.matches("cement", "Shop"))
+        assertEquals(true, x.matches("₹1,250 upi", "Shop"))
+        assertEquals(true, x.matches("shop cash out", "Shop"))
+        assertEquals(false, x.matches("steel", "Shop"))
+        assertEquals(true, x.matches("  ", null))
+    }
+
+    @Test
+    fun quickPicksPutMostUsedFirstWithTheLatestEntry() {
+        fun x(
+            item: String,
+            date: String,
+            amount: Long,
+            mode: PayMode?,
+            at: Long = 0,
+            kind: Kind = Kind.OUT,
+            party: String? = null,
+        ) =
+            Entry(
+                bookId = "p",
+                date = date,
+                kind = kind,
+                item = item,
+                amount = amount,
+                mode = mode,
+                createdAt = at,
+                partyId = party,
+            )
+        val rows =
+            listOf(
+                x("Tea", "2026-12-01", 40_00, PayMode.CASH),
+                x("Tea", "2026-12-02", 50_00, PayMode.UPI, at = 1),
+                x("Tea", "2026-12-02", 60_00, PayMode.CASH, at = 0),
+                x("Cement", "2026-12-01", 5000_00, null, kind = Kind.CREDIT, party = "shop"),
+            )
+        assertEquals(
+            listOf(
+                QuickPick("Tea", 50_00, PayMode.UPI),
+                QuickPick("Cement", 5000_00, null, Kind.CREDIT),
+                QuickPick("Rent"),
+            ),
+            quickPicks(listOf("Rent", "Cement", "Tea"), rows),
         )
-        // Oldest first would be credit 300 (due 300), then debit 100 (due 200). Newest first:
-        assertEquals(listOf(200_00L, 300_00L), ledger("v", rows, ProjectSettings()).map { it.dueAfter })
     }
 
     @Test
-    fun linkedDailyExpensesAreCreditsInThatPartysLedger() {
-        val rows = listOf(
-            Entry(projectId = "p", date = "2026-12-01", kind = Kind.WORK, item = "Mistri", qty = 1.5, rate = 1000_00, amount = workAmount(1.5, 1000_00)),
-            e("2026-12-01", Kind.EXPENSE, 50_00),
-            e("2026-12-02", Kind.DEBIT, 1000_00, "thekedar"),
+    fun withCategoryAddsOnlyNewNames() {
+        val s = BookSettings(categories = listOf("Tea"))
+        assertEquals(listOf("Tea"), s.withCategory(" tea ").categories)
+        assertEquals(listOf("Tea"), s.withCategory("  ").categories)
+        assertEquals(listOf("Tea", "Milk"), s.withCategory(" Milk ").categories)
+    }
+
+    @Test
+    fun oldSettingsJsonStillDecodes() {
+        val old =
+            """{"screens":["Daily","Ledger"],"rateItems":[{"name":"Mistri","rate":100000}],"categories":["Tea"],"dailyPartyId":"t","partyLabel":"Vendor","budget":500000}"""
+        assertEquals(
+            BookSettings(categories = listOf("Tea"), budget = 5000_00),
+            BookSettings.decode(old),
         )
-        val lines = ledger("thekedar", rows, ProjectSettings(dailyPartyId = "thekedar"))
-        assertEquals("2026-12-01", lines.last().dayDate)
-        assertEquals(1550_00L, lines.last().entry.amount)
-        assertEquals(550_00L, balance(lines).due)
-        assertEquals(emptyList<LedgerLine>(), ledger("someone-else", rows, ProjectSettings(dailyPartyId = "thekedar")))
     }
 
     @Test
-    fun advanceToOnePartyNeverCancelsWhatIsOwedToAnother() {
-        val t = totals(listOf(Balance(credit = 10_000_00), Balance(debit = 4_000_00), Balance(5_00, 5_00)))
-        assertEquals(LedgerTotals(owed = 10_000_00, advance = 4_000_00), t)
+    fun timeSetByHandOrdersTheDay() {
+        val rows =
+            listOf(
+                entry("2026-12-01", Kind.IN, 100_00, at = 1).copy(time = "18:00"),
+                entry("2026-12-01", Kind.OUT, 30_00, at = 2).copy(time = "09:00"),
+            )
+        // The 09:00 cash out came first, so the balance dips below zero before the evening's cash
+        // in.
+        assertEquals(listOf(70_00L, -30_00L), lines(rows).map { it.balance })
+        assertEquals("18:00", rows[0].clock)
     }
 
     @Test
-    fun daysGroupByDateWithRunningTotal() {
-        val d = days(listOf(e("2026-12-02", Kind.EXPENSE, 200), e("2026-12-01", Kind.EXPENSE, 100), e("2026-12-01", Kind.CREDIT, 999, "v")))
-        assertEquals(listOf("2026-12-02", "2026-12-01"), d.map { it.date })
-        assertEquals(listOf(300L, 100L), d.map { it.runningTotal })
+    fun oppositeSwapsInAndOutOnly() {
+        assertEquals(Kind.OUT, Kind.IN.opposite())
+        assertEquals(Kind.IN, Kind.OUT.opposite())
+        assertNull(Kind.CREDIT.opposite())
     }
 
     @Test
-    fun moneyFormatsIndianGrouping() {
-        assertEquals("₹0", money(0))
-        assertEquals("₹999", money(999_00))
-        assertEquals("₹1,000", money(1000_00))
-        assertEquals("₹1,23,45,678.05", money(1_23_45_678_05))
-        assertEquals("−₹2,500", money(-2500_00))
+    fun transfersMoveNothingAndSurviveTheCsv() {
+        val spent =
+            entry("2026-12-01", Kind.OUT, 300_00, item = "Food").copy(account = "HDFC Bank ··1234")
+        val bill =
+            entry("2026-12-02", Kind.MOVE, 5000_00)
+                .copy(
+                    id = "m",
+                    account = "HDFC Bank ··1234",
+                    toAccount = "SBI Credit Card ··5678",
+                    mode = PayMode.BANK,
+                )
+        val rows = listOf(spent, bill)
+        assertEquals(-300_00L, lines(rows).first().balance)
+        assertEquals(listOf("Food" to 300_00L), categories(rows))
+        assertEquals(listOf("HDFC Bank ··1234" to 300_00L), accountSpends(rows))
+        assertEquals(listOf("2026-12" to 300_00L), monthly(rows))
+        assertEquals(1, dayWise(rows).size)
+        val book = Book(id = "p", name = "Ghar", settingsJson = BookSettings().encode())
+        val back =
+            planCsvImport(
+                    parseCsv(csv(lines(rows), emptyList())),
+                    listOf(book),
+                    emptyList(),
+                    emptyList(),
+                    book,
+                )
+                .added
+                .first { it.id == "m" }
+        assertEquals(Kind.MOVE to "SBI Credit Card ··5678", back.kind to back.toAccount)
     }
 
     @Test
-    fun parseMoneyIsExact() {
-        assertEquals(125050L, parseMoney("1,250.5"))
-        assertEquals(100L, parseMoney("1.00"))
-        assertNull(parseMoney("1.005"))
-        assertNull(parseMoney("-5"))
-        assertNull(parseMoney("abc"))
-        assertEquals("1250.5", plainMoney(125050))
-        assertEquals("600", plainMoney(600_00))
-        assertEquals(500_00L, workAmount(0.5, 1000_00))
-    }
-
-    @Test
-    fun csvQuotesAndBlocksFormulas() {
-        assertEquals("'=IMPORTXML(1)", csvCell("=IMPORTXML(1)"))
-        assertEquals("\"a, \"\"b\"\"\"", csvCell("a, \"b\""))
-        val out = csv(listOf(e("2026-12-01", Kind.DEBIT, 1500_50, "v")), listOf(Party("v", "p", "Shop")))
-        assertEquals("Date,Type,Party,Item,Qty,Rate,Amount,Note\r\n2026-12-01,Debit (paid),Shop,,,,1500.5,\r\n", out)
+    fun onlyRealDaysOfOurTimeAreDays() {
+        assertTrue(isDay("2026-12-31"))
+        listOf("2026-02-30", "9999-01-01", "", "31/12/2026").forEach { assertFalse(it, isDay(it)) }
     }
 }

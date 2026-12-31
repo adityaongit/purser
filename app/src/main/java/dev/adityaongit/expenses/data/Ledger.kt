@@ -1,139 +1,209 @@
 package dev.adityaongit.expenses.data
 
-import java.math.BigDecimal
-import kotlin.math.abs
-import kotlin.math.roundToLong
+import java.time.LocalDate
+import java.time.LocalTime
+import java.util.TimeZone
 
-// Pure calculations, no Android: covered by LedgerTest.
-
-fun workAmount(qty: Double, rate: Long): Long = (qty * rate).roundToLong()
-
-/** WORK and EXPENSE rows of one date, plus everything spent up to and including that day. */
-data class Day(val date: String, val work: List<Entry>, val expenses: List<Entry>, val runningTotal: Long) {
-    val total: Long get() = (work + expenses).sumOf { it.amount }
-}
-
-/** Newest day first. */
-fun days(entries: List<Entry>): List<Day> {
-    var running = 0L
-    return entries.filter { it.kind == Kind.WORK || it.kind == Kind.EXPENSE }
-        .groupBy { it.date }
-        .toSortedMap()
-        .map { (date, rows) ->
-            val day = Day(
-                date,
-                rows.filter { it.kind == Kind.WORK }.sortedBy { it.createdAt },
-                rows.filter { it.kind == Kind.EXPENSE }.sortedBy { it.createdAt },
-                0,
-            )
-            running += day.total
-            day.copy(runningTotal = running)
-        }
-        .reversed()
-}
-
-/**
- * What you owe a party: credit (taken from them) minus debit (paid to them).
- * Positive: you owe them. Negative: you paid in advance. Zero: settled.
- */
-data class Balance(val credit: Long = 0, val debit: Long = 0) {
-    val due: Long get() = credit - debit
-}
-
-/** One line of a party's ledger with what you owe them after it. [dayDate] is set for a linked day's total. */
-data class LedgerLine(val entry: Entry, val dueAfter: Long, val dayDate: String? = null)
-
-/** ID prefix of the rows made from day totals when daily expenses are linked to a party. */
-const val DAY_ROW = "day:"
-
-/**
- * A party's ledger, newest first. When the project links daily expenses to this
- * party, each day's total is a credit row ("Daily expenses"); it is never stored,
- * so it always matches the day.
- */
-fun ledger(partyId: String, entries: List<Entry>, settings: ProjectSettings): List<LedgerLine> {
-    val own = entries.filter { it.partyId == partyId && (it.kind == Kind.CREDIT || it.kind == Kind.DEBIT) }
-    val fromDays = if (settings.dailyPartyId != partyId) emptyList() else days(entries).map {
-        Entry(
-            id = DAY_ROW + it.date, projectId = "", date = it.date, kind = Kind.CREDIT, partyId = partyId,
-            item = "Daily expenses", amount = it.total, createdAt = 0,
-        )
-    }
-    var due = 0L
-    // Oldest first. On the same date, what was taken comes before what was paid.
-    return (own + fromDays)
-        .sortedWith(compareBy({ it.date }, { it.kind != Kind.CREDIT }, { it.createdAt }))
-        .map {
-            due += if (it.kind == Kind.CREDIT) it.amount else -it.amount
-            LedgerLine(it, due, if (it.id.startsWith(DAY_ROW)) it.date else null)
-        }
-        .reversed()
-}
-
-fun balance(lines: List<LedgerLine>): Balance = Balance(
-    credit = lines.filter { it.entry.kind == Kind.CREDIT }.sumOf { it.entry.amount },
-    debit = lines.filter { it.entry.kind == Kind.DEBIT }.sumOf { it.entry.amount },
-)
-
-/**
- * Totals across parties. An advance paid to one party never cancels what you owe
- * another, so [owed] and [advance] are summed separately.
- */
-data class LedgerTotals(val owed: Long, val advance: Long)
-
-fun totals(balances: List<Balance>) = LedgerTotals(
-    owed = balances.filter { it.due > 0 }.sumOf { it.due },
-    advance = balances.filter { it.due < 0 }.sumOf { -it.due },
-)
-
-/** ₹1,23,456 or ₹1,23,456.50, with Indian digit grouping. */
-fun money(paise: Long): String {
-    val rupees = (abs(paise) / 100).toString()
-    val p = abs(paise) % 100
-    val grouped = if (rupees.length <= 3) rupees else
-        rupees.dropLast(3).reversed().chunked(2).joinToString(",").reversed() + "," + rupees.takeLast(3)
-    return (if (paise < 0) "−" else "") + "₹" + grouped + (if (p != 0L) "." + p.toString().padStart(2, '0') else "")
-}
-
-/** "1,250.5" -> 125050 paise. Null when empty, negative or more than two decimals. */
-fun parseMoney(text: String): Long? = try {
-    text.trim().replace(",", "").toBigDecimalOrNull()
-        ?.takeIf { it.signum() >= 0 && it.stripTrailingZeros().scale() <= 2 }
-        ?.movePointRight(2)?.longValueExact()
-} catch (e: ArithmeticException) {
-    null
-}
-
-/** Paise as a plain number for editing and CSV: 125050 -> "1250.5". */
-fun plainMoney(paise: Long): String = BigDecimal.valueOf(paise, 2).stripTrailingZeros().toPlainString()
-
-fun qtyText(q: Double): String = if (q % 1.0 == 0.0) q.toLong().toString() else q.toString()
+// The rules of a book, with no Android in them: covered by LedgerTest.
 
 val Kind.label: String
-    get() = when (this) {
-        Kind.WORK -> "Work"
-        Kind.EXPENSE -> "Expense"
-        Kind.CREDIT -> "Credit (taken)"
-        Kind.DEBIT -> "Debit (paid)"
+    get() =
+        when (this) {
+            Kind.IN -> "Cash In"
+            Kind.OUT -> "Cash Out"
+            Kind.CREDIT -> "Udhaar"
+            Kind.MOVE -> "Transfer"
+        }
+
+/** "1 entry", "5 entries". */
+fun plural(n: Int, one: String, many: String = one + "s"): String =
+    "$n ${if (n == 1) one else many}"
+
+fun entriesLabel(n: Int): String = plural(n, "entry", "entries")
+
+/**
+ * Cash In for Cash Out and back, for copying an entry as its opposite. Udhaar and a transfer have
+ * no opposite.
+ */
+fun Kind.opposite(): Kind? =
+    when (this) {
+        Kind.IN -> Kind.OUT
+        Kind.OUT -> Kind.IN
+        Kind.CREDIT,
+        Kind.MOVE -> null
     }
 
-/** Every stored entry of a project, one row each. Opens in Sheets and Excel. */
-fun csv(entries: List<Entry>, parties: List<Party>): String {
-    val names = parties.associate { it.id to it.name }
-    val rows = listOf(listOf("Date", "Type", "Party", "Item", "Qty", "Rate", "Amount", "Note")) +
-        entries.sortedWith(compareBy({ it.date }, { it.createdAt })).map {
-            listOf(
-                it.date, it.kind.label, names[it.partyId].orEmpty(), it.item,
-                if (it.kind == Kind.WORK) qtyText(it.qty) else "",
-                if (it.kind == Kind.WORK) plainMoney(it.rate) else "",
-                plainMoney(it.amount), it.note,
-            )
+/** The years an entry can be in. A date from a file outside them is a mistake, or meant to harm. */
+val Years = 1900..2100
+
+/** Whether [date] is a day as entries hold it, "2026-12-31". */
+fun isDay(date: String): Boolean = runCatching {
+    LocalDate.parse(date).year in Years
+}
+    .getOrDefault(false)
+
+private const val DAY_SECONDS = 86_400L
+
+/** "HH:mm" the money moved: the time set on the entry, else when it was entered. */
+val Entry.clock: String
+    get() =
+        time
+            ?: LocalTime.ofSecondOfDay(
+                    Math.floorMod(
+                        (createdAt + TimeZone.getDefault().getOffset(createdAt)) / 1000,
+                        DAY_SECONDS,
+                    )
+                )
+                .toString()
+                .take(5)
+
+/**
+ * What an entry does to the book's cash: + in, − out. Udhaar moves no cash, and a transfer only
+ * moves it from one pocket to another.
+ */
+val Entry.cash: Long
+    get() =
+        when (kind) {
+            Kind.IN -> amount
+            Kind.OUT -> -amount
+            Kind.CREDIT,
+            Kind.MOVE -> 0
         }
-    return rows.joinToString("\r\n", postfix = "\r\n") { row -> row.joinToString(",") { csvCell(it) } }
+
+/**
+ * What an entry adds to what you owe its party. Udhaar and money received from them add to it;
+ * money paid to them lowers it. Zero without a party.
+ */
+val Entry.dueEffect: Long
+    get() =
+        if (partyId == null) 0
+        else
+            when (kind) {
+                Kind.CREDIT,
+                Kind.IN -> amount
+                Kind.OUT -> -amount
+                Kind.MOVE -> 0
+            }
+
+/**
+ * Spending happens when goods are taken or money is spent: udhaar, and cash out. A payment to a
+ * party with no category settles udhaar already counted, so it is left out.
+ */
+// ponytail: a settlement given the same category as its udhaar counts twice; payments start
+// uncategorised.
+val Entry.isSpending: Boolean
+    get() = kind == Kind.CREDIT || (kind == Kind.OUT && (partyId == null || item.isNotBlank()))
+
+/** Oldest first: by date, then time, then the order entries were made. */
+fun List<Entry>.chronological(): List<Entry> = map {
+    it to it.clock
+}
+    .sortedWith(compareBy({ it.first.date }, { it.second }, { it.first.createdAt }))
+    .map { it.first }
+
+/** An entry with the book's cash balance after it. */
+data class Line(val entry: Entry, val balance: Long)
+
+/**
+ * Every entry, newest first, each with the balance after it. Filter after this, so balances stay
+ * the book's.
+ */
+fun lines(entries: List<Entry>): List<Line> {
+    var balance = 0L
+    return entries
+        .chronological()
+        .map {
+            balance += it.cash
+            Line(it, balance)
+        }
+        .asReversed()
 }
 
-/** Quotes when needed, and keeps text starting with = + - @ from running as a formula. */
-fun csvCell(value: String): String {
-    val v = if (value.firstOrNull()?.let { it in "=+-@" } == true && value.toBigDecimalOrNull() == null) "'$value" else value
-    return if (v.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + v.replace("\"", "\"\"") + "\"" else v
+/** Party names by id, as entries refer to them. */
+fun List<Party>.names(): Map<String, String> = associate { it.id to it.name }
+
+/** One line of a party's ledger with what you owe them after it. */
+data class PartyLine(val entry: Entry, val dueAfter: Long)
+
+/**
+ * A party's ledger, newest first. Positive due: you owe them. Negative: you paid in advance. On the
+ * same date, what was taken comes before what was paid.
+ */
+fun partyLedger(partyId: String, entries: List<Entry>): List<PartyLine> {
+    var due = 0L
+    return entries
+        .filter { it.partyId == partyId }
+        .chronological()
+        .sortedWith(compareBy({ it.date }, { it.kind != Kind.CREDIT }))
+        .map {
+            due += it.dueEffect
+            PartyLine(it, due)
+        }
+        .asReversed()
+}
+
+/** What you owe each party, by its id. Parties with no entries are not in it. */
+fun dues(entries: List<Entry>): Map<String, Long> =
+    entries
+        .filter { it.partyId != null }
+        .groupingBy { it.partyId!! }
+        .fold(0L) { due, e -> due + e.dueEffect }
+
+/**
+ * A category as a quick pick: what was last entered for it, and how, so the same again is one tap.
+ */
+data class QuickPick(
+    val name: String,
+    val amount: Long = 0,
+    val mode: PayMode? = null,
+    val kind: Kind = Kind.OUT,
+)
+
+/**
+ * The book's categories, most used first (ties keep the book's order), each with its last amount
+ * and mode.
+ */
+fun quickPicks(categories: List<String>, entries: List<Entry>): List<QuickPick> {
+    val used = entries.groupBy { it.item }
+    return categories
+        .sortedByDescending { used[it]?.size ?: 0 }
+        .map { name ->
+            val last = used[name]?.chronological()?.last() ?: return@map QuickPick(name)
+            QuickPick(name, last.amount, last.mode, last.kind)
+        }
+}
+
+/** Adds [name] as a category unless it is blank or already there (any case). */
+fun BookSettings.withCategory(name: String): BookSettings {
+    val n = name.trim()
+    return if (n.isEmpty() || categories.any { it.equals(n, ignoreCase = true) }) this
+    else copy(categories = categories + n)
+}
+
+/**
+ * Every word of [query] appears in the entry: category, note, party, mode, type or amount ("1,250",
+ * "₹1250").
+ */
+fun Entry.matches(query: String, partyName: String?): Boolean {
+    val words =
+        query
+            .lowercase()
+            .split(' ')
+            .map { it.replace(",", "").removePrefix("₹") }
+            .filter { it.isNotEmpty() }
+    if (words.isEmpty()) return true
+    val text =
+        listOf(
+                item,
+                note,
+                partyName,
+                mode?.label,
+                account,
+                toAccount,
+                kind.label,
+                plainMoney(amount),
+            )
+            .joinToString(" ") { it.orEmpty() }
+            .lowercase()
+    return words.all { it in text }
 }

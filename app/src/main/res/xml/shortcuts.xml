@@ -1,0 +1,13 @@
+<!-- Hold the app's icon to go straight to a new entry. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutShortLabel="@string/shortcut_add">
+        <intent
+            android:action="dev.adityaongit.expenses.ADD"
+            android:targetPackage="dev.adityaongit.expenses"
+            android:targetClass="dev.adityaongit.expenses.MainActivity" />
+    </shortcut>
+</shortcuts>

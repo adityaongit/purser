@@ -1,3 +1,6 @@
 <resources>
-    <color name="ic_launcher_background">#147448</color>
+    <!-- The icon's colours. The app's own are in ui/theme/Colors.kt. -->
+    <color name="brand">#0B57D0</color>
+    <color name="brand_pale">#D3E3FD</color>
+    <color name="brand_gold">#FBBC04</color>
 </resources>

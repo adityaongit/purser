@@ -1,6 +1,9 @@
 .gradle/
+.kotlin/
 build/
 local.properties
 .idea/
 *.iml
 .DS_Store
+# Working files of a design tool.
+.impeccable/

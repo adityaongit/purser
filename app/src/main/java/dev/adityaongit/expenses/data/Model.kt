@@ -1,127 +1,256 @@
 package dev.adityaongit.expenses.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.UUID
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.util.UUID
 
 fun newId(): String = UUID.randomUUID().toString()
 
-/** One expense book: a renovation, a wedding, a construction site. */
-@Entity(tableName = "projects")
-data class Project(
+/** The business every phone starts with. Books made before businesses existed belong to it. */
+const val FIRST_BUSINESS = "personal"
+
+/** A group of books, like Personal, Home or Shop. Each book belongs to one. */
+@Entity(tableName = "businesses")
+data class Business(
     @PrimaryKey val id: String = newId(),
     val name: String,
-    /** [ProjectSettings] as JSON, so new settings need no table migration. */
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/** One expense book: a renovation, a wedding, a construction site. */
+@Entity(tableName = "projects")
+data class Book(
+    @PrimaryKey val id: String = newId(),
+    val name: String,
+    /** [BookSettings] as JSON, so new settings need no table migration. */
     val settingsJson: String,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = FIRST_BUSINESS) val businessId: String = FIRST_BUSINESS,
 ) {
-    val settings: ProjectSettings get() = ProjectSettings.decode(settingsJson)
+    @delegate:Ignore val settings: BookSettings by lazy { BookSettings.decode(settingsJson) }
+
+    fun with(settings: BookSettings): Book = copy(settingsJson = settings.encode()).touched()
+
+    fun named(name: String): Book = copy(name = name).touched()
+
+    private fun touched() = copy(updatedAt = System.currentTimeMillis())
 }
 
-/** Someone the project buys from on credit and pays: cement shop, thekedar, caterer. */
+/** Someone the book buys from on credit and pays: cement shop, thekedar, caterer. */
 @Entity(
     tableName = "parties",
-    foreignKeys = [ForeignKey(Project::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE)],
+    foreignKeys = [ForeignKey(Book::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE)],
     indices = [Index("projectId")],
 )
 data class Party(
     @PrimaryKey val id: String = newId(),
-    val projectId: String,
+    @ColumnInfo(name = "projectId") val bookId: String,
     val name: String,
     val updatedAt: Long = System.currentTimeMillis(),
 )
 
 enum class Kind {
-    /** Rate item counted for a day: 2 mistri at ₹1,000. amount = qty × rate. */
-    WORK,
+    /** Cash in: money received or added to the book. */
+    IN,
 
-    /** Money spent: tea, rassi, catering. */
-    EXPENSE,
+    /** Cash out: money spent or paid. Paid to a party, it lowers what you owe them. */
+    OUT,
 
     /**
-     * Taken from a party on credit (material, work). Adds to what you owe them.
-     * In your books the party's account is credited: you owe them more.
+     * Udhaar: taken from a party without paying. No cash moves, so the balance is unchanged, but
+     * you owe that party more. Always has a party.
      */
     CREDIT,
 
     /**
-     * Money paid to a party. Reduces what you owe them.
-     * In your books the party's account is debited: you owe them less.
+     * Moved between your own accounts: a card bill paid from the bank, cash taken out at an ATM.
+     * Nothing is spent, so the balance and every total leave it out.
      */
-    DEBIT,
+    MOVE,
 }
 
-/** Every amount is one row. A day is the WORK and EXPENSE rows with the same date. */
+/** Every amount is one row. */
 @Entity(
     tableName = "entries",
-    foreignKeys = [
-        ForeignKey(Project::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE),
-        ForeignKey(Party::class, ["id"], ["partyId"], onDelete = ForeignKey.CASCADE),
-    ],
+    foreignKeys =
+        [
+            ForeignKey(Book::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE),
+            ForeignKey(Party::class, ["id"], ["partyId"], onDelete = ForeignKey.CASCADE),
+        ],
     indices = [Index("projectId", "date"), Index("partyId")],
 )
 data class Entry(
     @PrimaryKey val id: String = newId(),
-    val projectId: String,
+    @ColumnInfo(name = "projectId") val bookId: String,
     /** ISO yyyy-MM-dd: sorts as text and reads as-is in CSV. */
     val date: String,
     val kind: Kind,
-    /** Set for CREDIT and DEBIT only. */
+    /** Who it was with. Required for CREDIT, optional otherwise. */
     val partyId: String? = null,
-    /** WORK: rate item name. EXPENSE: reason or category. */
+    /** The category, like Milk or Cement. */
     val item: String = "",
-    /** WORK only. Half days are 0.5. */
+    /** Unused. Kept so old rows need no table rebuild: version 3 folded day counts into [note]. */
     val qty: Double = 0.0,
-    /** WORK only, in paise: the rate on that day, so changing a rate never rewrites past days. */
+    /** Unused, see [qty]. */
     val rate: Long = 0,
     /** Paise. Never negative: the kind says which way the money goes. */
     val amount: Long,
     val note: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
+    /** How money moved: Cash, UPI, Card or Bank. Null when not noted, and always for CREDIT. */
+    val mode: PayMode? = null,
+    /** File name of a bill photo in filesDir/bills, or null. */
+    val photo: String? = null,
+    /**
+     * "HH:mm" the money moved, when set by hand. Null means the time it was entered ([createdAt]).
+     */
+    val time: String? = null,
+    /**
+     * Which account or card the money moved through, like "HDFC Bank ··1234". Null when not noted.
+     */
+    val account: String? = null,
+    /** Where a [Kind.MOVE] went. Null for every other kind. */
+    val toAccount: String? = null,
+    /** The [Repeat] that made this entry, or that it started. The repeat may be gone. */
+    val repeatId: String? = null,
 )
 
-enum class Screen(val label: String) { Daily("Daily"), Expenses("Expenses"), Ledger("Ledger") }
-
-@Serializable
-data class RateItem(val name: String, val rate: Long)
-
-@Serializable
-data class ProjectSettings(
-    /** Tabs shown, in this order. Never empty. */
-    val screens: List<Screen> = listOf(Screen.Expenses),
-    /** Things counted per day, with their current rate in paise. */
-    val rateItems: List<RateItem> = emptyList(),
-    /** Quick picks for expense reasons. */
-    val categories: List<String> = emptyList(),
-    /** Every day's total counts as a credit in this party's ledger (the thekedar who covers them). */
-    val dailyPartyId: String? = null,
-    /** What parties are called here: Vendor, Thekedar, Supplier. */
-    val partyLabel: String = "Vendor",
-) {
-    fun encode(): String = json.encodeToString(serializer(), this)
-
-    companion object {
-        private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        fun decode(s: String): ProjectSettings = json.decodeFromString(serializer(), s)
-    }
+enum class Every(val label: String) {
+    WEEK("Every week"),
+    MONTH("Every month"),
+    YEAR("Every year"),
 }
 
-/** A template is a starting value for [ProjectSettings]. A new project copies it and never refers to it again. */
-val Templates: List<Pair<String, ProjectSettings>> = listOf(
-    "Renovation / construction" to ProjectSettings(
-        screens = listOf(Screen.Daily, Screen.Ledger),
-        rateItems = listOf(RateItem("Mistri", 1000_00), RateItem("Majdoor", 600_00)),
-        categories = listOf("Tea", "Rassi", "Brush", "Transport"),
-    ),
-    "Wedding" to ProjectSettings(
-        screens = listOf(Screen.Expenses, Screen.Ledger),
-        categories = listOf("Venue", "Catering", "Decor", "Clothes", "Jewellery", "Gifts", "Travel"),
-    ),
-    "Blank" to ProjectSettings(),
+/** An entry that comes back, like rent or salary: what to enter and when next. */
+@Entity(
+    tableName = "repeats",
+    foreignKeys =
+        [
+            ForeignKey(Book::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE),
+            ForeignKey(Party::class, ["id"], ["partyId"], onDelete = ForeignKey.CASCADE),
+        ],
+    indices = [Index("projectId"), Index("partyId")],
 )
+data class Repeat(
+    @PrimaryKey val id: String = newId(),
+    @ColumnInfo(name = "projectId") val bookId: String,
+    val kind: Kind,
+    val partyId: String?,
+    val item: String,
+    val amount: Long,
+    val note: String,
+    val mode: PayMode?,
+    val account: String?,
+    val toAccount: String?,
+    val time: String?,
+    val every: Every,
+    /** ISO date it counts from. */
+    val start: String,
+    /** ISO date of the next entry to make. */
+    val next: String,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/**
+ * A payment read from a notification. Kept after its entry is edited or deleted, so the same
+ * message is never logged twice and the entry can show the message it came from.
+ */
+@Entity(tableName = "captures", indices = [Index("entryId"), Index("at")])
+data class Capture(
+    /** Hash of the message and its time. */
+    @PrimaryKey val id: String,
+    val at: Long,
+    /** The bank or app that sent it. */
+    val source: String,
+    val text: String,
+    val kind: Kind,
+    val amount: Long,
+    val who: String,
+    val account: String?,
+    val ref: String?,
+    /** The note written on the entry, to tell later whether it was edited by hand. */
+    val note: String,
+    val entryId: String,
+)
+
+/** An account or card the user pays with, the same for every book. */
+@Entity(tableName = "accounts")
+data class Account(
+    @PrimaryKey val id: String = newId(),
+    /** As entries carry it in [Entry.account]: "HDFC Bank ··1234". */
+    val name: String,
+    /** [PayMode.CARD] for a card, else [PayMode.BANK]. */
+    val mode: PayMode = PayMode.BANK,
+    val createdAt: Long = System.currentTimeMillis(),
+)
+
+/**
+ * The icon and colour picked for a category, in every book. One without a row here follows its
+ * name.
+ */
+@Entity(tableName = "category_looks")
+data class CategoryLook(
+    /** The category's name in lower case. */
+    @PrimaryKey val name: String,
+    val icon: String,
+    /** Index of the colour. */
+    val tint: Int,
+)
+
+/** One line of a book's history: what was added, changed or deleted, and when. */
+@Entity(
+    tableName = "activity",
+    foreignKeys = [ForeignKey(Book::class, ["id"], ["projectId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("projectId")],
+)
+data class Activity(
+    @PrimaryKey val id: String = newId(),
+    @ColumnInfo(name = "projectId") val bookId: String,
+    val text: String,
+    val at: Long = System.currentTimeMillis(),
+)
+
+enum class PayMode(val label: String) {
+    CASH("Cash"),
+    UPI("UPI"),
+    CARD("Card"),
+    BANK("Bank"),
+}
+
+/** How the app writes its own JSON: whole, and read back by older and newer versions alike. */
+val AppJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
+
+@Serializable
+data class BookSettings(
+    /** Categories, shown as quick picks. A new one is added here when an entry is saved. */
+    val categories: List<String> = emptyList(),
+    /** Paise. 0 means no budget. */
+    val budget: Long = 0,
+    /** Whether [budget] and [categoryBudgets] start again each month, or are for the whole book. */
+    val budgetMonthly: Boolean = false,
+    /** Category to its budget in paise. Part of [budget], not added to it. */
+    val categoryBudgets: Map<String, Long> = emptyMap(),
+    /** Entry field settings: which optional fields the entry form shows. */
+    val showParty: Boolean = true,
+    val showCategory: Boolean = true,
+    val showMode: Boolean = true,
+    /** Index of the book's colour. -1 means none picked. */
+    val tint: Int = -1,
+) {
+    fun encode(): String = AppJson.encodeToString(serializer(), this)
+
+    companion object {
+        fun decode(s: String): BookSettings = AppJson.decodeFromString(serializer(), s)
+    }
+}
