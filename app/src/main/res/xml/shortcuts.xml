@@ -1,13 +1,49 @@
-<!-- Hold the app's icon to go straight to a new entry. -->
+<!-- Hold the app's icon to go straight to one of these. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
-        android:shortcutId="add"
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut_add"
-        android:shortcutShortLabel="@string/shortcut_add">
+        android:icon="@drawable/ic_shortcut_out"
+        android:shortcutId="out"
+        android:shortcutShortLabel="@string/shortcut_out">
         <intent
             android:action="dev.adityaongit.expenses.ADD"
-            android:targetPackage="dev.adityaongit.expenses"
-            android:targetClass="dev.adityaongit.expenses.MainActivity" />
+            android:targetClass="dev.adityaongit.expenses.MainActivity"
+            android:targetPackage="dev.adityaongit.expenses">
+            <extra android:name="kind" android:value="OUT" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_in"
+        android:shortcutId="in"
+        android:shortcutShortLabel="@string/shortcut_in">
+        <intent
+            android:action="dev.adityaongit.expenses.ADD"
+            android:targetClass="dev.adityaongit.expenses.MainActivity"
+            android:targetPackage="dev.adityaongit.expenses">
+            <extra android:name="kind" android:value="IN" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transfer"
+        android:shortcutId="transfer"
+        android:shortcutShortLabel="@string/shortcut_transfer">
+        <intent
+            android:action="dev.adityaongit.expenses.ADD"
+            android:targetClass="dev.adityaongit.expenses.MainActivity"
+            android:targetPackage="dev.adityaongit.expenses">
+            <extra android:name="kind" android:value="MOVE" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="dev.adityaongit.expenses.SEARCH"
+            android:targetClass="dev.adityaongit.expenses.MainActivity"
+            android:targetPackage="dev.adityaongit.expenses" />
     </shortcut>
 </shortcuts>

@@ -52,13 +52,19 @@ An entry in the wrong book can be moved from its page.
 
 Accounts saved in **Settings > Accounts and cards** are matched by their last digits and bank (`savedAccount` in `PaymentParser.kt`). Some banks send three digits and some four; both match. A message that names only the bank means the one account saved with that bank. When none or several fit, the entry keeps the name from the message, and it is listed under "Found in your entries" to save later.
 
+When the message says what is left in that account ("Avl bal", "Available limit" for a card is not one), and the account has a balance in Purser, the balance is set to it.
+
+## The message, later
+
+An entry's page shows the message it came from. **Copy** copies it. **Open** goes to that bank's chat in Google Messages. It is there only when Google Messages is the phone's SMS app and the message came as an SMS; Google Messages opens a chat, not one message in it.
+
 | Code | Job |
 |---|---|
 | `data/AutoLog.kt` | `SmsReceiver` and `PaymentListener` (what Android calls), which apps count, duplicates, saving |
 | `data/PaymentParser.kt` | Text to payment, the book and the account, with no Android code; covered by `PaymentParserTest` |
 | `Notify.kt` | "Payment logged" notification |
 | `ui/settings/AutoLogScreen.kt` | Switch, access, book choice, recent payments |
-| `ui/kit/Logos.kt` | Shop and bank logo by word match; covered by `LogosTest` |
+| `ui/kit/Logos.kt` | Shop and bank logo by word match, from the list in `scripts/shops.txt`; covered by `LogosTest` |
 
 ## Privacy
 

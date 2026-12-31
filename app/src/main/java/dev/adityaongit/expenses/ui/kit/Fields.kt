@@ -1,9 +1,7 @@
 package dev.adityaongit.expenses.ui.kit
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,12 +46,14 @@ fun Field(
     modifier: Modifier = Modifier.fillMaxWidth(),
     error: String? = null,
     keyboard: KeyboardType = KeyboardType.Text,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     TextField(
         value,
         onChange,
         modifier,
         label = { Text(label) },
+        trailingIcon = trailing,
         singleLine = true,
         isError = error != null,
         supportingText = error?.let { { Text(it) } },
@@ -98,7 +98,7 @@ fun MoneyField(
  * Shows "1,25,000" while the value stays "125000". The offset maps count digits, so the cursor
  * never lands inside a comma.
  */
-private val Commas = VisualTransformation { text ->
+val Commas = VisualTransformation { text ->
     val shown = groupIndian(text.text)
     // The place after each digit, and how many digits come before each place.
     val after = listOf(0) + shown.indices.filter { shown[it] != ',' }.map { it + 1 }
@@ -116,16 +116,14 @@ private val Commas = VisualTransformation { text ->
 }
 
 /** Digits with at most one dot, short enough to group. */
-private fun isAmount(v: String) =
+fun isAmount(v: String) =
     v.length <= 12 && v.all { it.isDigit() || it == '.' } && v.count { it == '.' } <= 1
 
 @Composable
 fun Chip(text: String, onClick: () -> Unit) {
     Text(
         text,
-        Modifier.tap(text, onClick = onClick)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier.tap(text, onClick = onClick).frost().padding(horizontal = 12.dp, vertical = 8.dp),
         style = MaterialTheme.typography.labelLarge.merge(Tabular),
         maxLines = 1,
     )

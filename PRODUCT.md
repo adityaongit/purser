@@ -50,7 +50,8 @@ A new book asks only for a name. Categories grow from use and budgets are set in
   - Cash In = money received; the balance goes up.
   - Cash Out = money paid; the balance goes down. To a party, it lowers what you owe them.
   - Udhaar = taken from a party without paying; you owe more and the cash balance does not move.
-  - Due = udhaar + received − paid. A negative due is shown as an advance.
+  - Udhaar given = a party took from you without paying; they owe you and the cash balance does not move.
+  - Due = udhaar taken + received − paid − udhaar given. Below zero, they owe you.
 - **Cost rule:** cost = cash out + udhaar still owed, so paying udhaar never counts twice.
 - **Features in scope:**
   - Reports and charts, with a shareable PDF.
@@ -60,6 +61,11 @@ A new book asks only for a name. Categories grow from use and budgets are set in
   - Automatic entries from bank SMS and payment notifications, read on the phone only (docs/auto-log.md).
   - A budget per book or month, and per category.
   - Entries that repeat, transfers between accounts, and an app lock.
+  - One payment split between people and categories.
+  - The balance of each account, corrected by the bank's own SMS.
+  - A reminder to a party on WhatsApp, which the user sends.
+  - Many entries changed at once.
+  - A home-screen widget, launcher shortcuts and a daily reminder.
 - **Not in scope yet:**
   - Sharing a book with another person.
   - Members and roles.
@@ -67,11 +73,11 @@ A new book asks only for a name. Categories grow from use and budgets are set in
 ## Brand Commitments
 
 - **Name:** Purser: the officer who keeps a ship's money and accounts.
-- **Look:** an iOS feel on Android, with the restraint of Google Pay, Razorpay and CRED: glass only on floating bars, flat colour with a job, real shop and bank logos, little text. See DESIGN.md.
+- **Look:** an iOS feel on Android, with the restraint of Google Pay, Razorpay and CRED: liquid glass for controls, solid ground for figures, flat colour with a job, real shop and bank logos, little text. See DESIGN.md.
 - **Colour:** Purser's own blue, and a colour per book. "Wallpaper colours" is an option, off by default.
 - **Red and green:** both stay fixed so they always mean the same thing.
   - Red means Cash Out, what you owe, or over budget.
-  - Green means Cash In or advance.
+  - Green means Cash In or what others owe you.
   - Udhaar is neutral, because no cash moved.
 
 ## Evidence on Hand
@@ -83,7 +89,7 @@ A new book asks only for a name. Categories grow from use and budgets are set in
 
 1. Correct money first: every total must reconcile with the entries that make it.
 2. One-handed and fast: the amount comes first, sensible defaults, and the next entry is one tap away.
-3. Words over jargon: "You owe ₹X", "Paid in advance ₹X" and "Udhaar", never accounting terms.
+3. Words over jargon: "You owe ₹X", "Owes you ₹X" and "Udhaar", never accounting terms.
 4. Familiar over clever: patterns a Google Pay or iPhone user already knows.
 
 ## Accessibility & Inclusion

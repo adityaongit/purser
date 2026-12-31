@@ -11,6 +11,7 @@ import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.data.Entry
 import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.data.PayMode
+import dev.adityaongit.expenses.data.isUdhaar
 import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.ui.report.fit
@@ -66,7 +67,7 @@ private class Bill(private val canvas: Canvas) {
         }
         val note = e.note.lines().filter { it.isNotBlank() }.take(4)
         note.forEachIndexed { i, line -> row(if (i == 0) "Note" else "", line) }
-        if (e.kind == Kind.CREDIT) row("Status", "Udhaar, not paid yet")
+        if (e.kind.isUdhaar) row("Status", "Not paid yet")
 
         rule(y - 20f)
         y += 70f

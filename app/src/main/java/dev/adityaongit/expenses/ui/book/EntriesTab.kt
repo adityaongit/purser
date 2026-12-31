@@ -34,19 +34,23 @@ import dev.adityaongit.expenses.ui.kit.BookIcon
 import dev.adityaongit.expenses.ui.kit.EmptyState
 import dev.adityaongit.expenses.ui.kit.LargeTitle
 import dev.adityaongit.expenses.ui.kit.Stat
+import dev.adityaongit.expenses.ui.kit.dueStats
 import dev.adityaongit.expenses.ui.kit.listPadding
 import dev.adityaongit.expenses.ui.theme.Money
 import dev.adityaongit.expenses.ui.theme.Tabular
 
 /**
- * The book's Entries tab: the balance, the filters and every entry by day. While searching, [query]
- * is what is typed and the balance gives way to the results.
+ * The book's Entries tab: the balance, the filters and the [shown] entries by day. While searching,
+ * [query] is what is typed and the balance gives way to the results. While entries are being
+ * chosen, [picked] has their ids.
  */
 @Composable
 fun EntriesTab(
     book: Book,
     entries: List<Entry>,
+    shown: List<Entry>,
     parties: List<Party>,
+    picked: Set<String>?,
     query: String?,
     period: Period,
     filter: EntryFilter,
@@ -56,17 +60,10 @@ fun EntriesTab(
     onFilter: (EntryFilter) -> Unit,
     onOwed: () -> Unit,
     onBudget: () -> Unit,
+    onHold: (Entry) -> Unit,
     onOpen: (Entry) -> Unit,
 ) {
     val names = remember(parties) { parties.names() }
-    val shown =
-        remember(entries, names, query, period, filter) {
-            entries.filter {
-                period.has(it.date) &&
-                    filter.has(it) &&
-                    (query.isNullOrBlank() || it.matches(query, names[it.partyId]))
-            }
-        }
     val days = remember(shown) { shown.groupBy { it.date } }
     val narrowed = !query.isNullOrBlank() || !period.isAll || filter != EntryFilter()
     LazyColumn(Modifier.fillMaxSize(), state, listPadding(pad)) {
@@ -118,13 +115,24 @@ fun EntriesTab(
                         "Money you spend is Cash Out. Money you get is Cash In.",
                     )
             }
-        entriesByDay(days, names, onOpen = onOpen)
+        entriesByDay(days, names, picked = picked, onHold = onHold, onOpen = onOpen)
     }
+}
+
+/** The [entries] that a search, a period and a filter leave. */
+fun narrowed(
+    entries: List<Entry>,
+    names: Map<String, String>,
+    query: String,
+    period: Period,
+    filter: EntryFilter,
+): List<Entry> = entries.filter {
+    period.has(it.date) && filter.has(it) && it.matches(query, names[it.partyId])
 }
 
 /**
  * What is left of [sum], and what made it. For the whole book, not [narrowed] to some entries, what
- * you owe and the budget are lines that open their pages.
+ * is owed and the budget open their pages.
  */
 @Composable
 private fun BookBalance(
@@ -142,13 +150,11 @@ private fun BookBalance(
         listOf(
             Stat("In", money(sum.cashIn), Kind.IN.arrow, Money.paid),
             Stat("Out", money(sum.cashOut), Kind.OUT.arrow, c.onSurfaceVariant),
-        ),
+        ) + if (narrowed) emptyList() else dueStats(sum.owed, sum.lent, onOwed),
         opening?.let { "${money(it)} brought forward" },
         mark = { BookIcon(book) },
     ) {
-        if (narrowed) return@BalanceCard
-        if (sum.owed > 0) BalanceLine("You owe", money(sum.owed), "See parties", Money.owe, onOwed)
-        if (sum.budget > 0) {
+        if (!narrowed && sum.budget > 0)
             BalanceLine(
                 sum.budgetTitle,
                 sum.budgetLeft,
@@ -158,6 +164,5 @@ private fun BookBalance(
             ) {
                 BudgetBar(sum.cost, sum.budget)
             }
-        }
     }
 }

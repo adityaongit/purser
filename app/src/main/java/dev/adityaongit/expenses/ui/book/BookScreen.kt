@@ -21,6 +21,7 @@ import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Bold
 import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.bold.ChartPieSlice
+import com.adamglin.phosphoricons.bold.Checks
 import com.adamglin.phosphoricons.bold.ClockCounterClockwise
 import com.adamglin.phosphoricons.bold.DotsThree
 import com.adamglin.phosphoricons.bold.Export
@@ -30,6 +31,7 @@ import com.adamglin.phosphoricons.bold.Plus
 import com.adamglin.phosphoricons.bold.Receipt
 import com.adamglin.phosphoricons.bold.Trash
 import com.adamglin.phosphoricons.bold.UserPlus
+import com.adamglin.phosphoricons.bold.X
 import com.adamglin.phosphoricons.fill.ChartPieSlice
 import com.adamglin.phosphoricons.fill.Receipt
 import com.adamglin.phosphoricons.fill.Users
@@ -44,9 +46,11 @@ import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.data.Entry
 import dev.adityaongit.expenses.data.entriesLabel
+import dev.adityaongit.expenses.data.names
 import dev.adityaongit.expenses.ui.kit.ConfirmDelete
 import dev.adityaongit.expenses.ui.kit.Fab
 import dev.adityaongit.expenses.ui.kit.FloatingBar
+import dev.adityaongit.expenses.ui.kit.GlassButton
 import dev.adityaongit.expenses.ui.kit.GlassPill
 import dev.adityaongit.expenses.ui.kit.GlassTabs
 import dev.adityaongit.expenses.ui.kit.LocalNotifier
@@ -70,7 +74,8 @@ private const val TITLE_SCROLL = 110
 
 /**
  * A book: three pages side by side under one floating tab bar. Entries has the balance and every
- * entry by day, Parties who you owe, Charts where the money went.
+ * entry by day, Parties who owes whom, Charts where the money went. Holding an entry starts
+ * choosing several to change together.
  */
 @Composable
 fun BookScreen(id: String, nav: NavController) {
@@ -88,10 +93,13 @@ fun BookScreen(id: String, nav: NavController) {
     var query by rememberSaveable { mutableStateOf("") }
     var period by rememberSaved { Period() }
     var filter by rememberSaved { EntryFilter() }
+    /** The ids of the entries chosen to change together, or null while none are. */
+    var picked by remember { mutableStateOf<Set<String>?>(null) }
     var budgeting by remember { mutableStateOf(false) }
     var addingParty by remember { mutableStateOf(false) }
     val pager = rememberPagerState { BookTab.entries.size }
-    val tab = if (searching) BookTab.Entries else BookTab.entries[pager.targetPage]
+    val tab =
+        if (searching || picked != null) BookTab.Entries else BookTab.entries[pager.targetPage]
     val lists = BookTab.entries.map { rememberLazyListState() }
     val scrolled by remember {
         derivedStateOf {
@@ -101,6 +109,10 @@ fun BookScreen(id: String, nav: NavController) {
         }
     }
     if (book == null || entries == null) return
+    val shown =
+        remember(entries, parties, query, period, filter) {
+            narrowed(entries, parties.names(), query, period, filter)
+        }
 
     fun goTo(tab: BookTab) {
         scope.launch { pager.animateScrollToPage(tab.ordinal) }
@@ -110,18 +122,30 @@ fun BookScreen(id: String, nav: NavController) {
         query = ""
     }
     BackHandler(searching) { closeSearch() }
-    BackHandler(!searching && pager.currentPage != 0) { goTo(BookTab.Entries) }
+    BackHandler(picked != null) { picked = null }
+    BackHandler(!searching && picked == null && pager.currentPage != 0) { goTo(BookTab.Entries) }
 
     Screen(
-        if (tab == BookTab.Entries) book.name else tab.name,
+        picked?.let { "${it.size} selected" }
+            ?: if (tab == BookTab.Entries) book.name else tab.name,
         onBack = { nav.back() },
-        scrolled = scrolled && !searching,
-        leading = if (searching) ({}) else null,
+        scrolled = picked != null || scrolled && !searching,
+        leading =
+            if (picked != null)
+                ({ GlassButton(PhosphorIcons.Bold.X, "Stop selecting") { picked = null } })
+            else if (searching) ({}) else null,
         middle =
-            if (searching) ({ SearchBox(query, { query = it }, "Search entries", ::closeSearch) })
+            if (searching && picked == null)
+                ({ SearchBox(query, { query = it }, "Search entries", ::closeSearch) })
             else null,
         actions =
-            if (searching) null
+            if (picked != null)
+                ({
+                    GlassButton(PhosphorIcons.Bold.Checks, "Select all") {
+                        picked = shown.map { it.id }.toSet()
+                    }
+                })
+            else if (searching) null
             else
                 ({
                     GlassPill {
@@ -133,7 +157,10 @@ fun BookScreen(id: String, nav: NavController) {
                     }
                 }),
         bottomBar = {
-            if (!searching)
+            picked?.let { ids ->
+                BulkBar(book, entries.filter { it.id in ids }) { picked = null }
+            }
+            if (picked == null && !searching)
                 FloatingBar {
                     GlassTabs(
                         BookTab.entries.map { it.icon to it.name },
@@ -153,15 +180,20 @@ fun BookScreen(id: String, nav: NavController) {
                 }
         },
     ) { pad ->
-        HorizontalPager(pager, userScrollEnabled = !searching, beyondViewportPageCount = 1) { page
-            ->
+        HorizontalPager(
+            pager,
+            userScrollEnabled = !searching && picked == null,
+            beyondViewportPageCount = 1,
+        ) { page ->
             val list = lists[page]
             when (BookTab.entries[page]) {
                 BookTab.Entries ->
                     EntriesTab(
                         book,
                         entries,
+                        shown,
                         parties,
+                        picked,
                         query.takeIf { searching },
                         period,
                         filter,
@@ -171,8 +203,11 @@ fun BookScreen(id: String, nav: NavController) {
                         onFilter = { filter = it },
                         onOwed = { goTo(BookTab.Parties) },
                         onBudget = { budgeting = true },
-                    ) {
-                        nav.navigate(EntryRoute(id, it.id))
+                        onHold = { picked = picked.orEmpty() + it.id },
+                    ) { e ->
+                        val chosen = picked
+                        if (chosen == null) nav.navigate(EntryRoute(id, e.id))
+                        else picked = if (e.id in chosen) chosen - e.id else chosen + e.id
                     }
                 BookTab.Parties -> PartiesTab(id, entries, parties, list, pad, nav)
                 BookTab.Charts ->

@@ -21,10 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.CompositingStrategy
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -69,7 +68,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Bold
 import com.adamglin.phosphoricons.bold.CaretLeft
+import dev.adityaongit.expenses.ui.theme.ButtonGlow
 import dev.adityaongit.expenses.ui.theme.faint
+import dev.adityaongit.expenses.ui.theme.glassGlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -155,8 +156,7 @@ fun Screen(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val layer = rememberGraphicsLayer()
-    val backdrop = remember(layer) { Backdrop(layer) }
+    val backdrop = rememberBackdrop()
     val limit = with(LocalDensity.current) { 44.dp.toPx() }
     var offset by remember { mutableFloatStateOf(0f) }
     val counter = remember {
@@ -212,9 +212,39 @@ fun Screen(
                 }
             },
             bottomBar = bottomBar,
-            snackbarHost = { SnackbarHost(LocalNotifier.current.host) },
+            snackbarHost = { SnackbarHost(LocalNotifier.current.host) { GlassNote(it) } },
         ) { pad ->
             Box(Modifier.fillMaxSize().backdropSource(backdrop).background(page)) { content(pad) }
+        }
+    }
+}
+
+/** A short message on glass, with a word to undo it. */
+@Composable
+private fun GlassNote(note: SnackbarData) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.padding(horizontal = Gutter, vertical = 8.dp)
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .glass(corner = 26.dp)
+            .padding(start = 20.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            note.visuals.message,
+            Modifier.weight(1f).padding(vertical = 14.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.onSurface,
+        )
+        note.visuals.actionLabel?.let { word ->
+            Text(
+                word,
+                Modifier.tap(word, glow = glassGlow) { note.performAction() }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = c.primary,
+            )
         }
     }
 }
@@ -277,15 +307,15 @@ fun RowScope.BigButton(
         }
     val fill =
         when {
-            !enabled -> c.onSurface.copy(alpha = 0.1f)
-            quiet -> c.primaryContainer
-            else -> c.primary
+            !enabled -> c.surfaceContainerHigh.copy(alpha = 0.7f)
+            quiet -> c.primaryContainer.copy(alpha = 0.7f)
+            else -> c.primary.copy(alpha = 0.86f)
         }
     Row(
         Modifier.weight(1f)
-            .tap(text, enabled = enabled, onClick = onClick)
+            .tap(text, enabled = enabled, glow = ButtonGlow, onClick = onClick)
             .heightIn(min = 52.dp)
-            .background(fill, CircleShape)
+            .glass(fill)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
@@ -306,11 +336,10 @@ fun RowScope.BigButton(
 fun Fab(icon: ImageVector, label: String, wide: Boolean = true, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.tap(label, onClick = onClick)
-            .height(56.dp)
-            .then(if (wide) Modifier else Modifier.width(58.dp))
-            .softShadow(10.dp, 0.16f)
-            .background(c.primary, CircleShape)
+        Modifier.tap(label, glow = ButtonGlow, onClick = onClick)
+            .height(60.dp)
+            .then(if (wide) Modifier else Modifier.width(60.dp))
+            .glass(c.primary.copy(alpha = 0.86f))
             .padding(horizontal = if (wide) 20.dp else 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

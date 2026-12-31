@@ -2,4 +2,11 @@
     <!-- The app's name on the phone. APP_NAME in App.kt is the same name inside the app. -->
     <string name="app_name">Purser</string>
     <string name="shortcut_add">Add entry</string>
+    <string name="shortcut_out">Cash out</string>
+    <string name="shortcut_in">Cash in</string>
+    <string name="shortcut_transfer">Transfer</string>
+    <string name="shortcut_search">Search</string>
+    <string name="widget_empty" translatable="false">₹0</string>
+    <string name="widget_balance">Total balance</string>
+    <string name="widget_about">Your balance, this month\'s spending and a button to add an entry</string>
 </resources>

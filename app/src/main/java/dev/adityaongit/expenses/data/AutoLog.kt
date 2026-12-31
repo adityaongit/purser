@@ -150,6 +150,7 @@ private class Message(
             ref = pay.ref,
             note = note,
             entryId = entryId,
+            sender = sender.trim().takeIf { sms && isHeader(it) },
         )
 }
 
@@ -256,12 +257,24 @@ class AutoLog(private val app: App, private val guess: (who: String, kind: Kind)
 
         val first = close.find { samePayment(it, pay, m.source, m.at) }
         val repeated = if (first == null) store.repeatedEntry(pay) else null
-        when {
-            first != null -> addDetails(first, m, pay)
-            repeated != null -> confirm(repeated, m, pay)
-            else -> return add(m, pay, chosen)
-        }
-        return null
+        val added = if (first == null && repeated == null) add(m, pay, chosen) else null
+        if (first != null) addDetails(first, m, pay)
+        if (repeated != null) confirm(repeated, m, pay)
+        // Last, so that this payment is part of the balance and not one after it.
+        correctBalance(m, pay)
+        return added
+    }
+
+    /**
+     * Sets a saved account to the balance its bank gives. A message that comes late is passed over,
+     * as others may have changed the balance since.
+     */
+    private suspend fun correctBalance(m: Message, pay: Payment) {
+        val now = System.currentTimeMillis()
+        if (!m.sms || pay.balance == null || now - m.at > SAME_PAYMENT_WINDOW) return
+        val account = store.accounts().first().find { it.name == pay.account } ?: return
+        if (account.mode == PayMode.BANK)
+            store.save(account.copy(balance = pay.balance, balanceAt = now))
     }
 
     /** An account the user saved goes under the name they gave it. */
@@ -336,7 +349,7 @@ class AutoLog(private val app: App, private val guess: (who: String, kind: Kind)
             )
         store.save(listOf(entry))
         store.save(m.capture(pay, note, entry.id))
-        store.addCategory(book, category)
+        store.addCategories(book, listOf(category))
         val what = "Auto-logged ${pay.kind.label} ${money(pay.amount)} from ${m.source}"
         store.log(Activity(bookId = book.id, text = what))
         return entry

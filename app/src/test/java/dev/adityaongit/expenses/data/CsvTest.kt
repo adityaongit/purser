@@ -81,6 +81,15 @@ class CsvTest {
                     amount = 1200_50,
                     time = "11:00",
                 ),
+                Entry(
+                    id = "z",
+                    bookId = "a",
+                    date = "2026-01-04",
+                    kind = Kind.LENT,
+                    partyId = "v",
+                    amount = 300_00,
+                    time = "12:00",
+                ),
             )
         val text = "\uFEFF" + csvAll(listOf(ghar), rows, listOf(shop))
         // Into an empty phone: the book, the party and both entries come back as they were.
@@ -94,6 +103,7 @@ class CsvTest {
         assertEquals("10:00", back["x"]!!.time)
         assertEquals(Kind.CREDIT, back["y"]!!.kind)
         assertEquals(1200_50L, back["y"]!!.amount)
+        assertEquals(Kind.LENT, back["z"]!!.kind)
         assertEquals(fresh.parties.single().id, back["y"]!!.partyId)
         // Into the phone that has them: nothing new, nothing changed.
         val again = planCsvImport(parseCsv(text), listOf(ghar), listOf(shop), rows, null)

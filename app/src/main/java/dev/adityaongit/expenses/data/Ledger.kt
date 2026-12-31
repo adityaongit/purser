@@ -11,9 +11,14 @@ val Kind.label: String
         when (this) {
             Kind.IN -> "Cash In"
             Kind.OUT -> "Cash Out"
-            Kind.CREDIT -> "Udhaar"
+            Kind.CREDIT -> "Udhaar taken"
+            Kind.LENT -> "Udhaar given"
             Kind.MOVE -> "Transfer"
         }
+
+/** Goods or work changed hands and money did not. */
+val Kind.isUdhaar: Boolean
+    get() = this == Kind.CREDIT || this == Kind.LENT
 
 /** "1 entry", "5 entries". */
 fun plural(n: Int, one: String, many: String = one + "s"): String =
@@ -22,14 +27,15 @@ fun plural(n: Int, one: String, many: String = one + "s"): String =
 fun entriesLabel(n: Int): String = plural(n, "entry", "entries")
 
 /**
- * Cash In for Cash Out and back, for copying an entry as its opposite. Udhaar and a transfer have
- * no opposite.
+ * The same thing as the other side sees it, for copying an entry as its opposite. A transfer has
+ * none.
  */
 fun Kind.opposite(): Kind? =
     when (this) {
         Kind.IN -> Kind.OUT
         Kind.OUT -> Kind.IN
-        Kind.CREDIT,
+        Kind.CREDIT -> Kind.LENT
+        Kind.LENT -> Kind.CREDIT
         Kind.MOVE -> null
     }
 
@@ -67,12 +73,13 @@ val Entry.cash: Long
             Kind.IN -> amount
             Kind.OUT -> -amount
             Kind.CREDIT,
+            Kind.LENT,
             Kind.MOVE -> 0
         }
 
 /**
- * What an entry adds to what you owe its party. Udhaar and money received from them add to it;
- * money paid to them lowers it. Zero without a party.
+ * What an entry adds to what you owe its party. What they gave you, goods or money, adds to it;
+ * what you gave them lowers it. Zero without a party.
  */
 val Entry.dueEffect: Long
     get() =
@@ -81,6 +88,7 @@ val Entry.dueEffect: Long
             when (kind) {
                 Kind.CREDIT,
                 Kind.IN -> amount
+                Kind.LENT,
                 Kind.OUT -> -amount
                 Kind.MOVE -> 0
             }
@@ -126,15 +134,15 @@ fun List<Party>.names(): Map<String, String> = associate { it.id to it.name }
 data class PartyLine(val entry: Entry, val dueAfter: Long)
 
 /**
- * A party's ledger, newest first. Positive due: you owe them. Negative: you paid in advance. On the
- * same date, what was taken comes before what was paid.
+ * A party's ledger, newest first. Positive due: you owe them. Negative: they owe you. On the same
+ * date, udhaar comes before what was paid for it.
  */
 fun partyLedger(partyId: String, entries: List<Entry>): List<PartyLine> {
     var due = 0L
     return entries
         .filter { it.partyId == partyId }
         .chronological()
-        .sortedWith(compareBy({ it.date }, { it.kind != Kind.CREDIT }))
+        .sortedWith(compareBy({ it.date }, { !it.kind.isUdhaar }))
         .map {
             due += it.dueEffect
             PartyLine(it, due)
@@ -142,7 +150,10 @@ fun partyLedger(partyId: String, entries: List<Entry>): List<PartyLine> {
         .asReversed()
 }
 
-/** What you owe each party, by its id. Parties with no entries are not in it. */
+/**
+ * What you owe each party, by its id; below zero, they owe you. Parties with no entries are not in
+ * it.
+ */
 fun dues(entries: List<Entry>): Map<String, Long> =
     entries
         .filter { it.partyId != null }

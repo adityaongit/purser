@@ -28,6 +28,9 @@ private const val NEWEST_FIRST =
 /** An account that entries name: how many do, and how the last one of them was paid. */
 data class AccountUse(val name: String, val entries: Int, val mode: PayMode?, val lastAt: Long)
 
+/** See [Store.totals]. */
+data class Totals(val balance: Long, val spent: Long)
+
 /** Everything the app keeps. The table of books is still called projects, their first name. */
 @Dao
 interface Store {
@@ -125,10 +128,38 @@ interface Store {
 
     @Query("SELECT * FROM entries WHERE id = :id") fun entry(id: String): Flow<Entry?>
 
-    @Query("SELECT * FROM entries WHERE account = :account OR toAccount = :account $NEWEST_FIRST")
+    /** Every part of a payment that was split, the largest first. */
+    @Query("SELECT * FROM entries WHERE splitId = :splitId ORDER BY amount DESC")
+    fun partsOf(splitId: String): Flow<List<Entry>>
+
+    /** The entries that moved money in or out of [account], or of the cash when it is [CASH]. */
+    @Query(
+        """
+        SELECT * FROM entries WHERE account = :account OR toAccount = :account
+            OR (:account = '$CASH' AND mode = 'CASH' AND account IS NULL)
+        $NEWEST_FIRST
+        """
+    )
     fun entriesOfAccount(account: String): Flow<List<Entry>>
 
     @Query("SELECT COUNT(*) FROM entries") suspend fun entryCount(): Int
+
+    @Query("SELECT COUNT(*) FROM entries WHERE date = :date")
+    suspend fun entriesOn(date: String): Int
+
+    /** The balance of a business's books and what was paid out in [month], for the widget. */
+    @Query(
+        """
+        SELECT
+            COALESCE(SUM(CASE kind WHEN 'IN' THEN amount WHEN 'OUT' THEN -amount ELSE 0 END), 0)
+                AS balance,
+            COALESCE(SUM(CASE WHEN kind = 'OUT' AND date LIKE :month || '%' THEN amount END), 0)
+                AS spent
+        FROM entries JOIN projects ON projects.id = entries.projectId
+        WHERE businessId = :business
+        """
+    )
+    suspend fun totals(business: String, month: String): Totals
 
     /** The bill photos that entries show. */
     @Query("SELECT photo FROM entries WHERE photo IS NOT NULL") suspend fun photos(): List<String>
@@ -137,22 +168,26 @@ interface Store {
 
     @Delete suspend fun delete(entry: Entry)
 
+    @Delete suspend fun delete(entries: List<Entry>)
+
     @Query("DELETE FROM entries WHERE projectId = :bookId")
     suspend fun deleteEntries(bookId: String)
 
     /**
      * Saves an entry from the form: [old] is what it was, and [every] how often it comes back. A
-     * new party, the repeat and a new category are saved with it.
+     * new party, the repeat and a new category are saved with it, and so are the [parts] split off
+     * it.
      */
     @Transaction
     suspend fun saveEntry(
         book: Book,
         entry: Entry,
         old: Entry?,
-        newParty: Party?,
+        newParties: List<Party>,
         every: Every?,
+        parts: List<Entry>,
     ) {
-        if (newParty != null) save(newParty)
+        newParties.forEach { save(it) }
         val was = old?.repeatId?.let { repeat(it) }
         val repeat = every?.let {
             if (old == null || was == null || was.follows(old))
@@ -162,55 +197,78 @@ interface Store {
             else was.at(it)
         }
         if (repeat != null) save(repeat) else if (was != null) delete(was)
-        save(listOf(entry.copy(repeatId = repeat?.id)))
+        save(parts + entry.copy(repeatId = repeat?.id))
         // Begun in the past, it may be due already.
         if (repeat != null) runRepeats(LocalDate.now())
-        addCategory(book, entry.item)
+        addCategories(book, (parts + entry).map { it.item })
     }
 
     /**
-     * Puts [entry] in the book [to], as a [kind] of entry, with its category and a party of the
-     * same name there. With [keep] the one in [from] stays, so this is a copy.
+     * Puts [entries] in the book [to], with their categories and parties of the same names there.
+     * With [keep] the ones in [from] stay, so this is a copy, or with [opposite] what the other
+     * side of each would enter.
      */
     @Transaction
-    suspend fun putEntry(
-        entry: Entry,
-        party: Party?,
+    suspend fun putEntries(
+        entries: List<Entry>,
         from: Book,
         to: Book,
-        kind: Kind,
         keep: Boolean,
+        opposite: Boolean = false,
     ) {
-        val there = party?.let { p ->
-            parties(to.id).first().find { it.name.equals(p.name, ignoreCase = true) }
-                ?: Party(bookId = to.id, name = p.name).also { save(it) }
-        }
+        val there = partiesIn(to, entries.mapNotNull { it.partyId }.toSet(), from)
         val now = System.currentTimeMillis()
-        val put =
-            entry.copy(
-                bookId = to.id,
-                partyId = there?.id,
-                kind = kind,
-                time = entry.clock,
-                updatedAt = now,
-            )
-        save(listOf(if (keep) put.copy(id = newId(), createdAt = now, repeatId = null) else put))
+        val put = entries.map { e ->
+            val moved =
+                e.copy(
+                    bookId = to.id,
+                    partyId = there[e.partyId],
+                    kind = if (opposite) e.kind.opposite() ?: e.kind else e.kind,
+                    time = e.clock,
+                    updatedAt = now,
+                )
+            if (!keep) moved
+            else moved.copy(id = newId(), createdAt = now, repeatId = null, splitId = null)
+        }
+        save(put)
         // What repeats goes on in the book it was moved to.
         if (!keep)
-            entry.repeatId
-                ?.let { repeat(it) }
-                ?.let { save(it.copy(bookId = to.id, partyId = there?.id)) }
-        addCategory(to, entry.item)
-        val what = "${kind.label} ${money(entry.amount)}"
+            entries.forEach { e ->
+                val repeat = e.repeatId?.let { repeat(it) }
+                if (repeat != null)
+                    save(repeat.copy(bookId = to.id, partyId = there[repeat.partyId]))
+            }
+        addCategories(to, entries.map { it.item })
+        val what =
+            put.singleOrNull()?.let { "${it.kind.label} ${money(it.amount)}" }
+                ?: entriesLabel(put.size)
         val (came, went) =
             if (keep) "Copied $what" to "Copied $what" else "Moved $what in" to "Moved $what"
         log(Activity(bookId = to.id, text = "$came from ${from.name}"))
         log(Activity(bookId = from.id, text = "$went to ${to.name}"))
     }
 
-    /** Lists [category] in the book's settings if it is new there. */
-    suspend fun addCategory(book: Book, category: String) {
-        val settings = book.settings.withCategory(category)
+    /** The parties of [from] with these [ids], each to its namesake in [to], made if missing. */
+    suspend fun partiesIn(to: Book, ids: Set<String>, from: Book): Map<String?, String> {
+        val known = parties(to.id).first().toMutableList()
+        return parties(from.id)
+            .first()
+            .filter { it.id in ids }
+            .associate { p ->
+                val same = known.find { it.name.equals(p.name, ignoreCase = true) }
+                val there =
+                    same
+                        ?: p.copy(id = newId(), bookId = to.id).also {
+                            save(it)
+                            known += it
+                        }
+                p.id to there.id
+            }
+    }
+
+    /** Lists the [names] that are new to the book in its settings. */
+    suspend fun addCategories(book: Book, names: List<String>) {
+        val settings = names.fold(book.settings, BookSettings::withCategory)
         if (settings != book.settings) save(book.with(settings))
     }
 
@@ -309,7 +367,12 @@ interface Store {
 
     // ---- Accounts ----
 
-    @Query("SELECT * FROM accounts ORDER BY createdAt") fun accounts(): Flow<List<Account>>
+    /** The accounts and cards, without the cash. */
+    @Query("SELECT * FROM accounts WHERE mode != 'CASH' ORDER BY createdAt")
+    fun accounts(): Flow<List<Account>>
+
+    /** Everywhere money can be: the accounts, and the cash once its balance is set. */
+    @Query("SELECT * FROM accounts ORDER BY createdAt") fun pockets(): Flow<List<Account>>
 
     /**
      * Every account that entries name, saved or not, the most used first. [AccountUse.mode] is from
@@ -320,7 +383,7 @@ interface Store {
         SELECT name, COUNT(*) AS entries, mode, MAX(at) AS lastAt FROM (
             SELECT account AS name, mode, updatedAt AS at FROM entries
             UNION ALL
-            SELECT toAccount, NULL, 0 FROM entries WHERE toAccount != 'Cash'
+            SELECT toAccount, NULL, 0 FROM entries WHERE toAccount != '$CASH'
         ) WHERE name IS NOT NULL GROUP BY name ORDER BY entries DESC
         """
     )

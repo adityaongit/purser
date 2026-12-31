@@ -25,7 +25,7 @@ erDiagram
   ENTRY {
     string id
     date date
-    enum kind "IN, OUT, CREDIT (udhaar), MOVE (transfer)"
+    enum kind "IN, OUT, CREDIT (udhaar taken), LENT (udhaar given), MOVE (transfer)"
     long amount "paise"
     string item "category"
     string partyId
@@ -33,6 +33,7 @@ erDiagram
     string account "HDFC Bank ··1234"
     string toAccount "only for MOVE"
     string repeatId
+    string splitId "shared by the parts of one payment"
     string photo "file in filesDir/bills"
   }
   CAPTURE {
@@ -48,12 +49,12 @@ erDiagram
   }
 ```
 
-Two more tables stand alone: `accounts` (saved accounts and cards) and `category_looks` (a category's picked icon and colour, for every book). An entry keeps its account and category as text, so nothing breaks when either is deleted; renaming one renames its entries.
+Two more tables stand alone: `accounts` (saved accounts and cards, each with a balance if you gave one) and `category_looks` (a category's picked icon and colour, for every book). An entry keeps its account and category as text, so nothing breaks when either is deleted; renaming one renames its entries.
 
 - **Money is `Long` paise.** There is no floating point money.
 - **Every row has a UUID**, so a CSV row can find its entry again.
 - **Book settings are JSON in one column.** They are always read and written whole, and a new field with a default needs no migration.
-- **Migrations.** The schema is at version 8, and every version is in `app/schemas`. Versions 3 and 5 are written by hand in `AppDatabase.kt`; Room makes the others.
+- **Migrations.** The schema is at version 9, and every version is in `app/schemas`. Versions 3 and 5 are written by hand in `AppDatabase.kt`; Room makes the others.
 
 ## Money rules
 
@@ -61,7 +62,8 @@ Two more tables stand alone: `accounts` (saved accounts and cards) and `category
 |---|---|---|---|
 | `IN` | Cash In | goes up | goes up: you received money from them |
 | `OUT` | Cash Out | goes down | goes down: you paid them |
-| `CREDIT` | Udhaar | no change | goes up: taken, not paid yet |
+| `CREDIT` | Udhaar taken | no change | goes up: taken, not paid yet |
+| `LENT` | Udhaar given | no change | goes down: they took it from you, not paid yet |
 | `MOVE` | Transfer | no change | no party |
 
 ```mermaid
@@ -72,17 +74,30 @@ flowchart LR
   I[Cash In] -->|raises| B
   O[Cash Out, no party] -->|lowers| B
   T[Transfer between own accounts] -.->|changes neither| B
-  D -->|below zero| A[Advance]
+  G[Udhaar given to a party] -->|lowers| D
+  D -->|below zero| A[They owe you]
 ```
 
 - **Balance** = cash in − cash out.
-- **Due** = udhaar + received − paid, per party. An advance to the caterer never cancels what you owe the decorator.
+- **Due** = udhaar taken + received − paid − udhaar given, per party. Below zero, they owe you. The two are summed apart, so an advance to the caterer never cancels what you owe the decorator.
 - **Cost** = cash out + udhaar still owed. Paying udhaar moves it from one part to the other, so nothing is counted twice.
 - **Budget left** = budget − cost, for the whole book or for the month. A category's budget is a part of the book's, never added to it.
 - **Spending by category** counts udhaar when it is taken. A payment to a party with no category is left out, because the udhaar it settles was already counted.
-- **Transfers** (a card bill, cash from an ATM) are in no total.
+- **Transfers** (a card bill, cash from an ATM) are in no total of a book. They do move account balances.
+- **A split payment** is saved as one entry per part with the same `splitId`. A person's part is money paid for them, so they owe it to you. The parts always add up to the payment.
 
-All of this is plain Kotlin in `data/Ledger.kt` and `data/Reports.kt`, covered by `LedgerTest` and `ReportsTest`.
+## Account balances
+
+```mermaid
+flowchart LR
+  S[Balance you typed, and when] --> B[Balance now]
+  E[Entries on that account added since] -->|in raises, out lowers| B
+  M[Bank SMS that gives the balance left] -->|replaces the number and the time| S
+```
+
+A balance is a number and the moment it was true (`Account.balance`, `balanceAt`). Every entry on the account after that moves it, so a missed entry is off only until the bank's next SMS with a balance. For a credit card the balance is what is to be paid. `data/Balances.kt`, covered by `BalancesTest`.
+
+The rules above are plain Kotlin in `data/Ledger.kt` and `data/Reports.kt`, covered by `LedgerTest` and `ReportsTest`.
 
 ## Repeating entries
 
@@ -133,12 +148,15 @@ app/src/main/java/dev/adityaongit/expenses/
   MainActivity.kt   theme and navigation host
   Nav.kt            routes
   Lock.kt           app lock
-  Notify.kt         "payment logged" notification
+  Notify.kt         notifications: a payment logged, the daily reminder
+  Reminder.kt       when the daily reminder comes
+  Widget.kt         the home-screen widget
   data/             no UI; most of it has no Android in it either
     Model.kt          tables and settings
     AppDatabase.kt    database and migrations       Store.kt   every query
-    Ledger.kt         balances and dues             Reports.kt totals by category, account, month
-    Money.kt          rupees as text and back       Repeats.kt when an entry comes back
+    Ledger.kt         balances and dues             Balances.kt what is in each account
+    Reports.kt        totals by category and month  Repeats.kt when an entry comes back
+    Money.kt          rupees as text and back
     PaymentParser.kt  bank message to payment       AutoLog.kt SMS and notifications, saving
     Banks.kt          bank list and search          Bills.kt   bill photos
     Backup.kt         full backup and restore       Csv.kt     export and import
@@ -157,7 +175,10 @@ app/src/main/java/dev/adityaongit/expenses/
 | Writes run on the app's own scope | Closing a sheet or leaving a page never cancels a save. A write that fails shows a message. |
 | Whole lists in memory | A book is read whole and filtered in Kotlin. Measured with 50,000 entries: starting and scrolling are as fast as with 200. Paging can wait. |
 | The activity handles rotation itself | Forms keep what was typed. |
-| Logos ship in the app | No server learns where the user spends. `scripts/fetch-logos.py` refreshes them. |
+| Logos ship in the app | No server learns where the user spends. `scripts/shops.txt` lists about 760 shops and the words that find them; `scripts/fetch-logos.py` downloads what is missing and writes `ShopLogos.kt`. |
+| The glass is written here (`ui/kit/Glass.kt`) | It is one shader and a few modifiers. The library that does the same needs a newer Compose than the stable one. |
+| The reminder is one piece of WorkManager work that sets the next | No exact-alarm permission. Android may bring it a few minutes late. |
+| WhatsApp gets the text, the user sends it | No contacts or messaging permission. |
 | `OUT` has no minus sign on screen | As in Google Pay: spending is the usual case, so only money in is marked. |
 
 ## Not built

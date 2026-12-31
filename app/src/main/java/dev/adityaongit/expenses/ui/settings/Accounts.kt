@@ -14,6 +14,7 @@ import com.adamglin.phosphoricons.fill.Bank
 import com.adamglin.phosphoricons.fill.CreditCard
 import com.adamglin.phosphoricons.fill.Money
 import com.adamglin.phosphoricons.fill.QrCode
+import dev.adityaongit.expenses.data.CASH
 import dev.adityaongit.expenses.data.PayMode
 import dev.adityaongit.expenses.ui.kit.IconDisc
 import dev.adityaongit.expenses.ui.kit.bankLogo
@@ -43,9 +44,11 @@ fun String.shortAccount(): String =
     else
         listOf(" Bank", " Credit Card", " Debit Card").fold(this) { name, w -> name.replace(w, "") }
 
-/** A card for a card, a bank for anything else. */
+/** A card for a card, notes for cash, a bank for anything else. */
 fun accountIcon(name: String, mode: PayMode? = null): ImageVector =
-    if (mode == PayMode.CARD || accountType(name) != AccountType.Bank) PhosphorIcons.Bold.CreditCard
+    if (name == CASH) PayMode.CASH.icon
+    else if (mode == PayMode.CARD || accountType(name) != AccountType.Bank)
+        PhosphorIcons.Bold.CreditCard
     else PhosphorIcons.Bold.Bank
 
 /** An account's bank mark, or a card or bank icon, on a pale disc. */

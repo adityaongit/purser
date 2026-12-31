@@ -114,7 +114,8 @@ fun EntryForm(
     var closed by remember { mutableStateOf(false) }
     // A party made by Save & new, until the book's list has it.
     val made = remember { mutableStateListOf<Party>() }
-    val party = (parties + made).find { it.name.equals(draft.party.trim(), ignoreCase = true) }
+    val known = parties + made
+    val party = known.named(draft.party)
 
     /** Takes what a step filled in, and moves to the next thing still blank. */
     fun filled(at: Step, now: EntryDraft) {
@@ -129,8 +130,13 @@ fun EntryForm(
 
     fun ask(what: Asking) {
         focus.clearFocus()
-        // The rows these two change are easier to see without the panel.
-        if (what == Asking.Party || what == Asking.Repeat) step = null
+        if (what == Asking.Split && draft.paise == 0L) {
+            notifier.show("Enter the amount first")
+            step = Step.Amount
+            return
+        }
+        // The rows most of these change are easier to see without the panel.
+        if (what !in setOf(Asking.Date, Asking.Time)) step = null
         asking = what
     }
 
@@ -142,11 +148,15 @@ fun EntryForm(
     /** Null when there is nothing to save, as on a second tap before the page has gone. */
     fun save(): Entry? {
         if (closed || !draft.ready) return null
-        val newParty =
-            if (draft.hasParty && party == null) Party(bookId = book.id, name = draft.party.trim())
-            else null
-        newParty?.let(made::add)
-        return app.saveEntry(book, draft, party ?: newParty, newParty, entry)
+        val names = draft.split.map { it.party } + draft.party.takeIf { draft.hasParty }.orEmpty()
+        val new =
+            names
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && known.named(it) == null }
+                .distinctBy { it.lowercase() }
+                .map { Party(bookId = book.id, name = it) }
+        made += new
+        return app.saveEntry(book, draft, known + new, new, entry)
     }
 
     BackHandler(step != null && entry == null && draft.amount.isNotBlank()) { step = null }
@@ -216,7 +226,10 @@ fun EntryForm(
                 // The old entry's part of what is owed gives way to this form's.
                 val now = owed[party.id] ?: 0
                 val was = entry?.takeIf { it.partyId == party.id }?.dueEffect ?: 0
-                val after = now - was + draft.toEntry(book.id, party.id).dueEffect
+                val main = draft.toEntry(book.id, party.id)
+                val saved = draft.partEntries(main) { known.named(it)?.id } + main
+                val after =
+                    now - was + saved.sumOf { if (it.partyId == party.id) it.dueEffect else 0 }
                 if (after != now) DuePreview(now, after)
             }
             NoteAndBill(
@@ -244,6 +257,11 @@ fun EntryForm(
             }
         Asking.Party ->
             PartyPicker(parties, party, owed, onClose) { draft = draft.copy(party = it) }
+        Asking.Split ->
+            SplitSheet(draft, parties, book.settings.categories, owed, onClose) {
+                draft = draft.copy(parts = it)
+                onClose()
+            }
         Asking.Repeat -> RepeatPicker(draft.every, onClose) { draft = draft.copy(every = it) }
         Asking.Date ->
             DateDialog(draft.date, onClose) {

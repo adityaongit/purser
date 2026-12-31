@@ -29,6 +29,8 @@ data class Payment(
      * For a [Kind.MOVE]: where it went, "Credit Card" with the bank's name if the message has one.
      */
     val to: String? = null,
+    /** What the bank says is left in the account. Null when it doesn't. */
+    val balance: Long? = null,
 )
 
 /** Who a cash withdrawal is with. */
@@ -84,6 +86,9 @@ private fun rx(p: String) = Regex(p, RegexOption.IGNORE_CASE)
  */
 private val Header = Regex("^[A-Za-z]{2}-[A-Za-z0-9]{3,11}(?:-[A-Za-z])?$")
 
+/** Whether [sender] is an SMS header, which finds the chat, and not a name an app shows for it. */
+fun isHeader(sender: String): Boolean = Header.matches(sender.trim())
+
 /**
  * Whether a message from [sender] can be a bank's: a header, or the name of a known bank and
  * nothing else, as an SMS app may show it. Anyone can call themselves "HDFC Bank Support" in a
@@ -91,7 +96,7 @@ private val Header = Regex("^[A-Za-z]{2}-[A-Za-z0-9]{3,11}(?:-[A-Za-z])?$")
  */
 fun isBankSender(sender: String): Boolean {
     val s = sender.trim()
-    return Header.matches(s) || Banks.any { it.name.matches(s) }
+    return isHeader(s) || Banks.any { it.name.matches(s) }
 }
 
 /** The bank's name for an SMS header or title, or null. */
@@ -107,6 +112,12 @@ private val BareRupees = rx("\\b(?:debited|credited) (?:by|for|with) $AMOUNT\\b"
 
 private val BeforeBalance =
     rx("(?:bal|balance|limit|lmt|avl|avbl|available|outstanding)[^0-9]{0,14}$")
+
+/** "Avl Bal Rs.5000.27", "Bal INR 9000.00". Never a card's limit, and never one overdrawn. */
+private val Left =
+    rx(
+        "(?<!min )(?<!minimum )\\bbal(?:ance)?\\b(?: is| of|:|-|\\.)* ?(?:rs[.:]?|inr\\.?|₹)\\s*$AMOUNT\\b(?![0-9.]* ?(?:dr|od)\\b)"
+    )
 
 /** Messages that name an amount but no money has moved. */
 private val NotYet =
@@ -287,6 +298,7 @@ fun parsePayment(sender: String, text: String, at: Long, upiApp: Boolean = false
         to =
             if (bill) join(CardBill.find(t)?.let { bankIn(it.value) } ?: bank, "Credit Card")
             else null,
+        balance = Left.find(t)?.let { parseMoney(it.groupValues[1]) },
     )
 }
 

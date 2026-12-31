@@ -38,6 +38,45 @@ class EntryDraftTest {
     }
 
     @Test
+    fun udhaarOnMoneyInIsGivenAndKeepsItsWay() {
+        val given = blank.copy(direction = Direction.In, amount = "500", udhaar = true, party = "A")
+        assertEquals(Kind.LENT, given.kind)
+        assertEquals(Kind.LENT, given.toEntry("p", "a").toDraft("A", null).kind)
+    }
+
+    @Test
+    fun aSplitLeavesYourShareAndMakesOneEntryForEachPart() {
+        val dinner =
+            blank.copy(
+                amount = "1000",
+                category = "Food",
+                mode = PayMode.UPI,
+                parts = listOf(Part(party = "Ravi", amount = "400"), Part("", "Tips", "100")),
+            )
+        assertTrue(dinner.ready)
+        val mine = dinner.toEntry("p", null)
+        val (ravi, tips) = dinner.partEntries(mine) { "id of $it" }
+        assertEquals(500_00L, mine.amount)
+        assertEquals(400_00L to "id of Ravi", ravi.amount to ravi.partyId)
+        assertEquals("", ravi.item)
+        assertEquals(100_00L to "Tips", tips.amount to tips.item)
+        assertNull(tips.partyId)
+        // One payment: all of them can be found again, and each is an entry of its own.
+        assertEquals(setOf(mine.splitId), setOf(ravi.splitId, tips.splitId))
+        assertEquals(3, setOf(mine.id, ravi.id, tips.id).size)
+        // Nothing left for the entry itself, or a part with no amount.
+        assertFalse(dinner.copy(amount = "500").ready)
+        assertFalse(dinner.copy(parts = listOf(Part(party = "Ravi"))).ready)
+        // Money in is not split, whatever was typed before.
+        assertEquals(1000_00L, dinner.copy(direction = Direction.In).share)
+    }
+
+    @Test
+    fun equalSharesNeverAddUpToMore() {
+        assertEquals(33_33L, equalShare(100_00, 3))
+    }
+
+    @Test
     fun aTransferNeedsTwoAccountsAndDropsTheRest() {
         val draft = blank.copy(direction = Direction.Transfer, amount = "100", category = "Tea")
         assertFalse(draft.ready)

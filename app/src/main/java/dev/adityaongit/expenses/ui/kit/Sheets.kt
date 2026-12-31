@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,26 +77,56 @@ fun Sheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
+        // Above the glass, and drawn on it below.
+        dragHandle = null,
+        contentWindowInsets = { WindowInsets(0) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        // Rows and fields in a sheet bring 16 of their own.
-        Column(Modifier.padding(horizontal = Gutter - 16.dp)) {
-            Row(
-                Modifier.fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp, bottom = 10.dp)
-                    .heightIn(min = 40.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    title,
-                    Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                action()
+        CompositionLocalProvider(LocalBackdrop provides LocalAppBackdrop.current) {
+            GlassSheet {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .padding(start = 16.dp, end = 4.dp, bottom = 10.dp)
+                        .heightIn(min = 40.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        title,
+                        Modifier.weight(1f).semantics { heading() },
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    action()
+                }
+                content()
             }
-            content()
         }
+    }
+}
+
+/**
+ * The sheet itself: glass over the page it came from, with more tint than a button as there is more
+ * to read on it.
+ */
+@Composable
+private fun GlassSheet(content: @Composable ColumnScope.() -> Unit) {
+    val page = MaterialTheme.colorScheme.background
+    val round = 32.dp
+    Column(
+        Modifier.fillMaxWidth()
+            .glass(page.copy(alpha = 0.72f), round, blur = 24.dp, below = round)
+            .navigationBarsPadding()
+            // Rows and fields in a sheet bring 16 of their own.
+            .padding(horizontal = Gutter - 16.dp)
+    ) {
+        Box(
+            Modifier.align(Alignment.CenterHorizontally)
+                .padding(top = 10.dp, bottom = 16.dp)
+                .size(36.dp, 5.dp)
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), CircleShape)
+        )
+        // What is on the glass has the glass behind it, not the page.
+        CompositionLocalProvider(LocalBackdrop provides null) { content() }
     }
 }
 

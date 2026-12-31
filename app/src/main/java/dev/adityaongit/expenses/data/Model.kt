@@ -54,6 +54,8 @@ data class Party(
     @ColumnInfo(name = "projectId") val bookId: String,
     val name: String,
     val updatedAt: Long = System.currentTimeMillis(),
+    /** WhatsApp number to send reminders to, as typed. Null when there is none. */
+    val phone: String? = null,
 )
 
 enum class Kind {
@@ -68,6 +70,12 @@ enum class Kind {
      * you owe that party more. Always has a party.
      */
     CREDIT,
+
+    /**
+     * Udhaar the other way: goods or work given to a party who has not paid. No cash moves, but
+     * they owe you. Always has a party.
+     */
+    LENT,
 
     /**
      * Moved between your own accounts: a card bill paid from the bank, cash taken out at an ATM.
@@ -92,7 +100,7 @@ data class Entry(
     /** ISO yyyy-MM-dd: sorts as text and reads as-is in CSV. */
     val date: String,
     val kind: Kind,
-    /** Who it was with. Required for CREDIT, optional otherwise. */
+    /** Who it was with. Required for udhaar, optional otherwise. */
     val partyId: String? = null,
     /** The category, like Milk or Cement. */
     val item: String = "",
@@ -105,7 +113,7 @@ data class Entry(
     val note: String = "",
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    /** How money moved: Cash, UPI, Card or Bank. Null when not noted, and always for CREDIT. */
+    /** How money moved: Cash, UPI, Card or Bank. Null when not noted, and always for udhaar. */
     val mode: PayMode? = null,
     /** File name of a bill photo in filesDir/bills, or null. */
     val photo: String? = null,
@@ -121,6 +129,8 @@ data class Entry(
     val toAccount: String? = null,
     /** The [Repeat] that made this entry, or that it started. The repeat may be gone. */
     val repeatId: String? = null,
+    /** The same on every part of one payment that was split. */
+    val splitId: String? = null,
 )
 
 enum class Every(val label: String) {
@@ -179,17 +189,22 @@ data class Capture(
     /** The note written on the entry, to tell later whether it was edited by hand. */
     val note: String,
     val entryId: String,
+    /** The SMS header, like VM-HDFCBK, which opens the chat. Null for an app's notification. */
+    val sender: String? = null,
 )
 
-/** An account or card the user pays with, the same for every book. */
+/** An account or card the user pays with, or the cash they carry. The same for every book. */
 @Entity(tableName = "accounts")
 data class Account(
     @PrimaryKey val id: String = newId(),
     /** As entries carry it in [Entry.account]: "HDFC Bank ··1234". */
     val name: String,
-    /** [PayMode.CARD] for a card, else [PayMode.BANK]. */
+    /** [PayMode.CARD] for a card, [PayMode.CASH] for the one called [CASH], else a bank's. */
     val mode: PayMode = PayMode.BANK,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Paise in it at [balanceAt], below zero for what a card has to pay. Null when never set. */
+    val balance: Long? = null,
+    val balanceAt: Long? = null,
 )
 
 /**

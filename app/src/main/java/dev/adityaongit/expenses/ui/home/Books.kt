@@ -1,6 +1,5 @@
 package dev.adityaongit.expenses.ui.home
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -14,8 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
@@ -39,10 +36,12 @@ import dev.adityaongit.expenses.data.Entry
 import dev.adityaongit.expenses.data.Party
 import dev.adityaongit.expenses.data.entriesLabel
 import dev.adityaongit.expenses.data.money
+import dev.adityaongit.expenses.data.newId
 import dev.adityaongit.expenses.data.plural
 import dev.adityaongit.expenses.data.summary
 import dev.adityaongit.expenses.ui.kit.BookIcon
 import dev.adityaongit.expenses.ui.kit.ConfirmDelete
+import dev.adityaongit.expenses.ui.kit.Hold
 import dev.adityaongit.expenses.ui.kit.LocalNotifier
 import dev.adityaongit.expenses.ui.kit.Menu
 import dev.adityaongit.expenses.ui.kit.MenuItem
@@ -147,7 +146,6 @@ fun BookRow(
 ) {
     val (book, sum, updated) = line
     val c = MaterialTheme.colorScheme
-    val haptic = LocalHapticFeedback.current
     var menu by remember { mutableStateOf(false) }
     // One line under the name, the one that matters most.
     val alert =
@@ -156,17 +154,9 @@ fun BookRow(
             sum.budget > 0 && sum.left < 0 -> "Over budget"
             else -> null
         }
-    PageRow(modifier) {
+    PageRow(modifier, onOpen, Hold("Rename, duplicate or delete") { menu = true }) {
         Row(
-            Modifier.combinedClickable(
-                    onClick = onOpen,
-                    onLongClickLabel = "Rename, duplicate or delete",
-                    onLongClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        menu = true
-                    },
-                )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BookIcon(book)
@@ -213,7 +203,7 @@ fun BookRow(
 fun App.duplicate(book: Book, books: List<Book>, parties: List<Party>, notifier: Notifier) {
     val copy = newBook("${book.name} (copy)", books, book.businessId, book.settings)
     val own =
-        parties.filter { it.bookId == book.id }.map { Party(bookId = copy.id, name = it.name) }
+        parties.filter { it.bookId == book.id }.map { it.copy(id = newId(), bookId = copy.id) }
     write {
         save(copy)
         own.forEach { save(it) }

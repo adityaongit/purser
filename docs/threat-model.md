@@ -38,7 +38,7 @@ to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts
 - N3 A bank header (VM-HDFCBK) that a telecom operator lets someone spoof. Reason: it can't be told apart on the phone;
   each entry keeps its message as proof and can be deleted.
 - N4 Backups and CSV files that the user saves are not encrypted. Reason: they are for the user to open and keep.
-- N5 What is in a "payment logged" notification while the app lock is on. Reason: the bank's own SMS shows the same on
+- N5 What is in a "payment logged" notification or the daily reminder (a count of entries, no amounts) while the app lock is on. Reason: the bank's own SMS shows the same on
   the same screen, and Android can hide notification text on the lock screen.
 - N6 An app that carries a payment app's package name. Reason: Android allows one app per name, so the real one can't be
   installed; the user has to sideload it and give notification access.
@@ -57,6 +57,7 @@ to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts
     not lock. Enforced: `Lock.kt`.
   - I2 Only `MainActivity` and `SmsReceiver` are exported, and only the system can reach the receiver. Enforced:
     `AndroidManifest.xml`.
+  - I3 The home-screen widget shows no amounts while the lock is on. Enforced: `Widget.kt`.
 - sinks: opening an entry, starting a new one
 
 ### S2 Reading messages
@@ -88,14 +89,17 @@ to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts
 
 ### S4 What leaves the app
 - paths: `app/src/main/java/dev/adityaongit/expenses/data/Drive.kt`,
-  `app/src/main/java/dev/adityaongit/expenses/ui/report/*.kt`, `app/src/main/java/dev/adityaongit/expenses/ui/kit/Files.kt`,
+  `app/src/main/java/dev/adityaongit/expenses/ui/report/*.kt`,
+  `app/src/main/java/dev/adityaongit/expenses/ui/book/Remind.kt`, `app/src/main/java/dev/adityaongit/expenses/ui/kit/Files.kt`,
   `app/src/main/res/xml/*.xml`
 - reached by: P2, P3
-- input: note text in CSV and PDF, answers from the Drive API
+- input: note text in CSV and PDF, party names in a WhatsApp reminder, answers from the Drive API
 - invariants:
   - I1 The file provider serves only `cache/camera` and `cache/reports`. Enforced: `file_paths.xml`.
   - I2 A CSV cell that a spreadsheet would run as a formula is made plain text. Enforced: `Csv.kt` `csvCell`.
   - I3 The Drive token is never stored or logged. Enforced: `Drive.kt`.
   - I4 Android's cloud backup gets the books only when the phone encrypts them; Android 8 can't, so it gets nothing.
     Enforced: `backup_rules*.xml`.
-- sinks: share sheet, Drive upload
+  - I5 A WhatsApp reminder is only typed into the chat; the user sends it. A phone number is cut to its digits before it
+    goes into the link. Enforced: `Remind.kt`.
+- sinks: share sheet, Drive upload, a chat in WhatsApp or Google Messages

@@ -115,7 +115,9 @@ fun BigAmount(draft: EntryDraft, active: Boolean, onClick: () -> Unit) {
             when {
                 wrong -> "Enter an amount above zero"
                 isSum && total != null -> "= ${money(total)}"
-                draft.kind == Kind.CREDIT -> "Udhaar, not paid yet"
+                draft.paise > 0 && draft.share <= 0 -> "The split adds up to more than this"
+                draft.kind == Kind.CREDIT -> "Udhaar taken, not paid yet"
+                draft.kind == Kind.LENT -> "Udhaar given, not paid yet"
                 draft.kind == Kind.MOVE -> "Between your accounts, not spending"
                 else -> ""
             },

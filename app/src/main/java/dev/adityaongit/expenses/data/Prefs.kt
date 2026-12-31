@@ -50,6 +50,9 @@ class Prefs(context: Context) {
     /** Home's offer to turn auto-log on was closed. */
     var autoLogOfferClosed by flag("auto.hidden")
 
+    /** "21:00", when to remind to add the day's entries. Null for never. */
+    var remindAt by textOrNull("remind")
+
     var driveOn by flag("drive.on")
     var driveAccount by textOrNull("drive.account")
     /** Days between backups, 0 for off. */

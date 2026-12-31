@@ -1,0 +1,8 @@
+<resources>
+    <color name="widget_card">#1E1F20</color>
+    <color name="widget_ink">#E3E3E3</color>
+    <color name="widget_soft">#C4C7C5</color>
+    <color name="widget_brand">#A8C7FA</color>
+    <color name="widget_on_brand">#062E6F</color>
+    <color name="widget_ripple">#33062E6F</color>
+</resources>

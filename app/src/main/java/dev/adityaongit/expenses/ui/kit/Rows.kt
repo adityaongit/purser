@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,6 +83,9 @@ fun GroupHeader(
     }
 }
 
+/** What holding a row does, with [label] to read out. */
+class Hold(val label: String, val action: () -> Unit)
+
 /**
  * A row straight on the page. Its content has 16 of its own at the sides, so it reaches out by that
  * much to line up with the title.
@@ -90,14 +94,23 @@ fun GroupHeader(
 fun PageRow(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onHold: Hold? = null,
     content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier
-            .bleed(16.dp)
-            .clip(MaterialTheme.shapes.medium)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-    ) {
+    val haptic = LocalHapticFeedback.current
+    val touch =
+        if (onClick == null) Modifier
+        else if (onHold == null) Modifier.clickable(onClick = onClick)
+        else
+            Modifier.combinedClickable(
+                onClick = onClick,
+                onLongClickLabel = onHold.label,
+                onLongClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onHold.action()
+                },
+            )
+    Box(modifier.bleed(16.dp).clip(MaterialTheme.shapes.medium).then(touch)) {
         content()
     }
 }

@@ -164,7 +164,7 @@ private suspend fun Store.readAll() {
     // Home always shows one.
     check(businesses().first().isNotEmpty())
     allParties().first()
-    accounts().first()
+    pockets().first()
     looks().first()
     captures(Int.MAX_VALUE).first()
     allEntries().first().forEach { e -> check(isDay(e.date) && isClock(e.time)) }

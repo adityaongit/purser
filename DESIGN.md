@@ -51,7 +51,7 @@ The bar is Google Pay, Razorpay and CRED for restraint, and iOS for the feel. Li
 
 ## Principles
 
-1. **Colour has a job.** A book's own colour is on its disc and nowhere else. A category's colour is on its icon. Blue marks what can be tapped. Green is money in, red is what you owe, a negative balance or over budget. No gradients, glows, large blocks of strong colour or decoration.
+1. **Colour has a job.** A book's own colour is on its disc and nowhere else. A category's colour is on its icon. Blue marks what can be tapped. Green is money in, red is what you owe, a negative balance or over budget. No gradients, large blocks of strong colour or decoration.
 2. **One way to do a thing.** A book page has one + button. Cash In or Cash Out is chosen in the form.
 3. **Say it once.** A row has a name, one short secondary line and an amount. Account numbers, times and references are on the entry's own page.
 4. **One left edge.** Titles, cards, sheets, the keypad and buttons all start 24 from the side (`Gutter`), as on Google Pay's home.
@@ -66,7 +66,17 @@ The bar is Google Pay, Razorpay and CRED for restraint, and iOS for the feel. Li
 
 ## Surfaces
 
-- **Glass** (`Modifier.glass()`) only on things that float over scrolling content: the back button, the action capsule, the tab bar. It blurs on Android 12 and later and falls back to a near-solid fill.
+- **Liquid glass** is what controls are made of, after iOS 26. All of it is in `ui/kit/Glass.kt`:
+
+  | Piece | Where | What it does |
+  |---|---|---|
+  | `glass()` | Tab bar, top buttons, main buttons, snackbar, sheets | The page behind is blurred, its colours lifted, and bent at the rim. Thin tint, lit edge. |
+  | `Droplet` | The thumb of tabs, segmented controls and switches, while it moves | A clear lens that swells over the bar and bends the words under it. At rest it is the plain thumb. |
+  | `press()` | Everything that can be tapped | Swells a few pixels and springs back. On glass and buttons, light spreads from the finger. |
+  | `frost()` | Chips and pills in the page | A tint and a lit rim only, as there is nothing behind them to show. |
+
+- **What is read is not glass.** Rows, cards and figures sit on solid ground. A sheet has more tint than a button.
+- Blur needs Android 12 and the lens Android 13. Below that, glass is a nearly solid panel.
 - **Rows sit straight on the page,** with no box and no dividers. The press shows as a rounded shape a little wider than the row. Space and headings do the grouping. The page is white (dark: `#131314`).
 - **Cards** are only for a block of information: the balance, a chart, a note. Near-white with a hairline (dark: `#1E1F20`), radius 20. Never a card inside a card.
 - **Balance card:** as in Google Pay's bank balance. A large regular-weight number with a small ₹ and small grey paise, the book's disc at the right, then In and Out in two equal cells ruled by hairlines (`StatGrid`). You owe and Budget are lines under a hairline that open the parties and the budget. The bar turns red only when over.
@@ -77,10 +87,12 @@ The bar is Google Pay, Razorpay and CRED for restraint, and iOS for the feel. Li
 ## Components
 
 - **Home:** the balance card with the total, spent and received this month and what you owe, then the books, then the five latest entries. The button adds an entry.
+- **Picking many:** hold an entry, then tap others. The tab bar gives way to a glass bar with Category, Paid with, Move and Delete, each with Undo.
 - **Menus and choices are bottom sheets,** never drop-downs. A sheet has a title, then rows with an icon each. Destructive rows are red and last.
 - **Choosing a bank** works as in Google Pay: a search box that is ready to type in, popular banks, then all banks. Typing narrows the list; short forms such as SBI or KVB work. A bank without a logo gets a grey bank icon.
 - **Fields** are filled, with the label inside and no outline.
 - **Entry form:** the amount and a calculator keypad open first; the arrow moves on to category, then account. Each is a grid of tiles in the place of the keypad.
+- **Said and done:** a word that acts in place, such as Copy, turns into what happened (a tick and Copied) for a moment.
 - **Everything pressed is a capsule or a circle,** 52 high for main buttons. One filled blue per screen, at most one pale blue beside it. A button that is off is grey, not faded blue.
 - **Remove and Delete** in a sheet are an outlined capsule with red text, never a red fill.
 - **Filter chips** are outlined, and pale blue when on.
@@ -95,10 +107,10 @@ Google Sans, the face Google Pay is set in, under the SIL Open Font License. Lar
 ## Money rules
 
 - As in Google Pay, spends have no sign and money in is green with a +. Screen readers hear "Cash Out" or "Cash In" before the amount. The PDF report keeps − for Cash Out, because it is read without colour.
-- Colour is never the only signal: a due always has "You owe" or "Advance" next to it.
+- Colour is never the only signal: a due always has "You owe" or "Owes you" next to it.
 - Owe red and paid green never follow the wallpaper, even with "Wallpaper colours" on.
 - A transfer between your own accounts is neutral: it is neither spent nor received.
-- A negative due is "Advance ₹X", never a minus.
+- Below zero a due is "Owes you ₹X", never a minus.
 
 ## Accessibility
 

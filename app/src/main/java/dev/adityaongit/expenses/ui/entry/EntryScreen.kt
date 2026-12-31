@@ -38,6 +38,7 @@ import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.data.Party
 import dev.adityaongit.expenses.data.clock
 import dev.adityaongit.expenses.data.money
+import dev.adityaongit.expenses.data.names
 import dev.adityaongit.expenses.ui.kit.BigButton
 import dev.adityaongit.expenses.ui.kit.FloatingBar
 import dev.adityaongit.expenses.ui.kit.GlassPill
@@ -51,6 +52,7 @@ import dev.adityaongit.expenses.ui.kit.stamp
 import dev.adityaongit.expenses.ui.kit.watch
 import dev.adityaongit.expenses.ui.theme.Money
 import dev.adityaongit.expenses.ui.theme.Tabular
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -69,6 +71,11 @@ fun EntryScreen(bookId: String, entryId: String, nav: NavController) {
         watch<List<Entry?>?>(entryId, initial = null) { app.store.entry(entryId).map(::listOf) }
     val repeats = watch(initial = emptyList()) { app.store.repeats() }
     val messages = watch(entryId, initial = emptyList()) { app.store.capturesOf(entryId) }
+    val splitId = found?.single()?.splitId
+    val parts =
+        watch(splitId, initial = emptyList()) {
+            splitId?.let(app.store::partsOf) ?: flowOf(emptyList())
+        }
     var acting by remember { mutableStateOf(false) }
     if (books == null || parties == null || found == null) return
     val book = books.find { it.id == bookId }
@@ -113,8 +120,9 @@ fun EntryScreen(bookId: String, entryId: String, nav: NavController) {
             Modifier.fillMaxSize().verticalScroll(scroll).padding(listPadding(pad)),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            EntryHead(entry, title)
+            EntryHead(entry, party?.name)
             FactCard(entry, party, repeats.find { it.id == entry.repeatId }, messages, nav)
+            SplitCard(entry, parts, parties.names(), nav)
             // Often the note is the title, and one that auto-log wrote says what the message does.
             val repeated = entry.note.trim() == title || messages.any { it.note == entry.note }
             if (entry.note.isNotBlank() && !repeated) NoteCard(entry.note)
@@ -140,7 +148,6 @@ fun EntryScreen(bookId: String, entryId: String, nav: NavController) {
     if (acting)
         EntryActions(
             entry,
-            party,
             book,
             books - book,
             onDismiss = { acting = false },
@@ -155,7 +162,8 @@ private val Entry.happened: String
             when (kind) {
                 Kind.OUT -> "Paid"
                 Kind.IN -> "Received"
-                Kind.CREDIT -> "Udhaar, not paid yet"
+                Kind.CREDIT -> "Udhaar taken, not paid yet"
+                Kind.LENT -> "Udhaar given, not paid yet"
                 Kind.MOVE -> "Transfer"
             }
         return "$what · ${whenLabel(this)}"
@@ -166,14 +174,15 @@ fun whenLabel(entry: Entry): String = "${dayLabel(entry.date)}, ${clockLabel(ent
 
 /** Who or what it was, the amount, and when. */
 @Composable
-private fun EntryHead(entry: Entry, title: String) {
+private fun EntryHead(entry: Entry, party: String?) {
+    val title = entry.title(party)
     val type = MaterialTheme.typography
     val c = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        EntryDisc(entry, title, 64.dp)
+        EntryDisc(entry, party, 64.dp)
         Text(
             title,
             Modifier.padding(top = 14.dp),

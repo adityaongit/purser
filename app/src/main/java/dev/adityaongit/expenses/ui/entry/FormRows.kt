@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Bold
+import com.adamglin.phosphoricons.bold.ArrowsSplit
 import com.adamglin.phosphoricons.bold.Clock
 import com.adamglin.phosphoricons.bold.Handshake
 import com.adamglin.phosphoricons.bold.Repeat
@@ -21,6 +22,7 @@ import dev.adityaongit.expenses.data.Party
 import dev.adityaongit.expenses.data.PayMode
 import dev.adityaongit.expenses.data.Repeat
 import dev.adityaongit.expenses.data.label
+import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.ui.book.dueText
 import dev.adityaongit.expenses.ui.category.categoryIcon
 import dev.adityaongit.expenses.ui.kit.Avatar
@@ -39,6 +41,7 @@ enum class Asking {
     Category,
     Account,
     Party,
+    Split,
     Repeat,
     Date,
     Time,
@@ -68,16 +71,29 @@ fun FormRows(
         ) {
             onAsk(Asking.Party)
         }
-    if (draft.direction == Direction.Out && draft.hasParty)
+    if (draft.hasParty) {
+        val given = draft.direction == Direction.In
         PageRow {
             ToggleRow(
                 PhosphorIcons.Bold.Handshake,
-                "Udhaar",
-                "Taken, not paid yet. Cash stays the same.",
+                if (given) "Udhaar given" else "Udhaar taken",
+                if (given) "They pay you later. Cash stays the same."
+                else "You pay later. Cash stays the same.",
                 draft.udhaar,
             ) {
                 onChange(draft.copy(udhaar = it))
             }
+        }
+    }
+    if (draft.canSplit)
+        FormRow(
+            "Split",
+            if (draft.parts.isEmpty()) "" else "Your share ${money(draft.share)}",
+            "No",
+            PhosphorIcons.Bold.ArrowsSplit,
+            onClear = { onChange(draft.copy(parts = emptyList())) },
+        ) {
+            onAsk(Asking.Split)
         }
     PageRow {
         SettingRow(PhosphorIcons.Bold.Clock, "When") {
@@ -87,15 +103,16 @@ fun FormRows(
             }
         }
     }
-    FormRow(
-        "Repeat",
-        draft.every?.label.orEmpty(),
-        "Never",
-        PhosphorIcons.Bold.Repeat,
-        onClear = { onChange(draft.copy(every = null)) },
-    ) {
-        onAsk(Asking.Repeat)
-    }
+    if (draft.split.isEmpty())
+        FormRow(
+            "Repeat",
+            draft.every?.label.orEmpty(),
+            "Never",
+            PhosphorIcons.Bold.Repeat,
+            onClear = { onChange(draft.copy(every = null)) },
+        ) {
+            onAsk(Asking.Repeat)
+        }
 }
 
 /** The rows whose choices open in the panel: the category, and the accounts it moves through. */

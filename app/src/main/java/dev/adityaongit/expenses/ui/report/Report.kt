@@ -120,8 +120,8 @@ private fun PdfWriter.overview(sum: BookSummary, whole: Boolean) {
     row("Total out (−)", money(sum.cashOut))
     row("Net balance", money(sum.net), bold = true)
     if (!whole) return
-    if (sum.owed > 0) row("Udhaar, you owe", money(sum.owed))
-    if (sum.advance > 0) row("Paid in advance", money(sum.advance))
+    if (sum.owed > 0) row("You owe", money(sum.owed))
+    if (sum.lent > 0) row("Owed to you", money(sum.lent))
     if (sum.budget > 0) {
         row("Cost so far (out + owed)", money(sum.cost))
         row(if (sum.month != null) "Budget for this month" else "Budget", money(sum.budget))

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,13 +56,24 @@ fun HeroAmount(label: String, amount: Long, color: Color, modifier: Modifier = M
     }
 }
 
-/** One figure of a [StatGrid]. [icon] says which way the money went. */
+/** One figure of a [StatGrid]. [icon] says which way the money went; [ink] colours the figure. */
 class Stat(
     val label: String,
     val value: String,
     val icon: ImageVector? = null,
     val tint: Color = Color.Unspecified,
+    val ink: Color = Color.Unspecified,
+    val onClick: (() -> Unit)? = null,
 )
+
+/** What you owe and what others owe you, or nothing when both are settled. */
+@Composable
+fun dueStats(owed: Long, lent: Long, onClick: (() -> Unit)? = null): List<Stat> {
+    fun stat(label: String, sum: Long, ink: Color) =
+        Stat(label, money(sum), ink = if (sum > 0) ink else Color.Unspecified, onClick = onClick)
+    return if (owed == 0L && lent == 0L) emptyList()
+    else listOf(stat("You owe", owed, Money.owe), stat("Owed to you", lent, Money.paid))
+}
 
 /**
  * Figures in two equal columns ruled by hairlines, as the lower part of a card. A label and its
@@ -87,6 +99,7 @@ fun StatGrid(stats: List<Stat>, top: Boolean = true) {
             pair.forEach { s ->
                 Column(
                     Modifier.weight(1f)
+                        .then(s.onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
                         .semantics(mergeDescendants = true) {}
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
@@ -99,12 +112,16 @@ fun StatGrid(stats: List<Stat>, top: Boolean = true) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (s.icon != null) Icon(s.icon, null, Modifier.size(16.dp), tint = s.tint)
+                        if (s.icon != null) {
+                            val tint = s.tint.takeOrElse { c.onSurfaceVariant }
+                            Icon(s.icon, null, Modifier.size(16.dp), tint = tint)
+                        }
                     }
                     Text(
                         s.value,
                         Modifier.padding(top = 4.dp),
                         style = type.titleMedium.merge(Tabular),
+                        color = s.ink,
                         maxLines = 1,
                         autoSize = TextAutoSize.StepBased(11.sp, type.titleMedium.fontSize),
                     )

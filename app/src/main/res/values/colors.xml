@@ -1,6 +1,12 @@
 <resources>
-    <!-- The icon's colours. The app's own are in ui/theme/Colors.kt. -->
+    <!-- The colours of the icon, the shortcuts and the widget. The app's own are in ui/theme/Colors.kt. -->
     <color name="brand">#0B57D0</color>
     <color name="brand_pale">#D3E3FD</color>
     <color name="brand_gold">#FBBC04</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_ink">#1F1F1F</color>
+    <color name="widget_soft">#5F6368</color>
+    <color name="widget_brand">#0B57D0</color>
+    <color name="widget_on_brand">#FFFFFF</color>
+    <color name="widget_ripple">#33FFFFFF</color>
 </resources>

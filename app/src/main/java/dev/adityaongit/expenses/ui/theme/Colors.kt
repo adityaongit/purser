@@ -2,6 +2,7 @@ package dev.adityaongit.expenses.ui.theme
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -92,7 +93,7 @@ val DarkBlue =
 
 /**
  * Money colours, fixed under any wallpaper so they always mean the same thing. Owe: what you owe, a
- * negative balance, over budget. Paid: money in, advance.
+ * negative balance, over budget. Paid: money in, what others owe you.
  */
 @Immutable
 data class MoneyColors(
@@ -131,6 +132,23 @@ val Money: MoneyColors
 /** The app's theme, which can differ from the phone's. */
 val isDark: Boolean
     @Composable @ReadOnlyComposable get() = LocalDark.current
+
+/** Laid over glass so that what is on it can be read, thin enough for the page to show through. */
+val glassTint: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = if (isDark) Color(0xFF1C1D1F).copy(alpha = 0.4f) else Color.White.copy(alpha = 0.4f)
+
+/** The light under a finger on glass. White does not show on a white page, so there it is blue. */
+val glassGlow: Color
+    @Composable
+    @ReadOnlyComposable
+    get() =
+        if (isDark) Color.White.copy(alpha = 0.3f)
+        else MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+
+/** The light under a finger on a coloured button. */
+val ButtonGlow = Color.White.copy(alpha = 0.36f)
 
 /**
  * A colour for a book or a category, from Google's palette: [fill] goes under white text, [ink] is

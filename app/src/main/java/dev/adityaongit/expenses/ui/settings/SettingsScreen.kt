@@ -84,6 +84,8 @@ fun SettingsScreen(nav: NavController) {
                 )
             }
             PageRow { AppLockToggle() }
+            ReminderRows()
+            WidgetRow()
 
             GroupHeader("Appearance")
             Appearance(prefs)

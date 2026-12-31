@@ -30,6 +30,8 @@ import com.adamglin.phosphoricons.bold.ArrowRight
 import com.adamglin.phosphoricons.bold.Backspace
 import dev.adityaongit.expenses.data.CALC_OPS
 import dev.adityaongit.expenses.data.calcKey
+import dev.adityaongit.expenses.ui.theme.ButtonGlow
+import dev.adityaongit.expenses.ui.theme.glassGlow
 
 /**
  * A calculator keypad in place of the keyboard, for amounts: digits, + − × ÷, = for the result, ⌫
@@ -85,7 +87,7 @@ private fun CalcKey(k: String, modifier: Modifier, press: (String) -> Unit, clea
     }
     Box(
         modifier
-            .press(source)
+            .press(source, if (go) ButtonGlow else glassGlow)
             .height(52.dp)
             .background(
                 if (go) c.primary else if (quiet) c.primaryContainer else c.surfaceContainer,

@@ -1,0 +1,52 @@
+<!-- The home-screen widget, see Widget.kt. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="20dp"
+    android:paddingEnd="14dp">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/widget_balance"
+            android:textColor="@color/widget_soft"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/balance"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:autoSizeMaxTextSize="26sp"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeTextType="uniform"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/widget_empty"
+            android:textColor="@color/widget_ink" />
+        <TextView
+            android:id="@+id/spent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_soft"
+            android:textSize="13sp" />
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/add"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:background="@drawable/widget_add"
+        android:contentDescription="@string/shortcut_add"
+        android:padding="15dp"
+        android:src="@drawable/ic_plus"
+        android:tint="@color/widget_on_brand" />
+</LinearLayout>

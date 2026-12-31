@@ -20,7 +20,7 @@ class ReportsTest {
         assertEquals(6000_00L, s.cashOut)
         assertEquals(14_000_00L, s.net)
         assertEquals(5000_00L, s.owed)
-        assertEquals(2000_00L, s.advance)
+        assertEquals(2000_00L, s.lent)
         assertEquals(11_000_00L, s.cost) // 1000 spent + shop's 8000 + the 2000 advance
         assertEquals(9000_00L, s.left)
     }

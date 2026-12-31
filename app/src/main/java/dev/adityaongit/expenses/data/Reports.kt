@@ -10,8 +10,8 @@ private fun <K> List<Entry>.totalBy(key: (Entry) -> K): Map<K, Long> =
     groupingBy(key).fold(0L) { sum, e -> sum + e.amount }
 
 /**
- * Where a book stands. [net] is the cash balance. [owed] is udhaar still to pay, summed per party;
- * an advance to one party never cancels what you owe another.
+ * Where a book stands. [net] is the cash balance. [owed] is what you owe parties and [lent] what
+ * others owe you; one never cancels the other.
  *
  * The book's [cost] is cash out plus what is still owed. A payment that settles udhaar is counted
  * once: as cash out, while the udhaar it settles leaves [owed].
@@ -23,7 +23,7 @@ data class BookSummary(
     val cashIn: Long,
     val cashOut: Long,
     val owed: Long,
-    val advance: Long,
+    val lent: Long,
     val budget: Long,
     val month: Long? = null,
 ) {
@@ -50,7 +50,7 @@ fun summary(
         cashIn = entries.total(Kind.IN),
         cashOut = entries.total(Kind.OUT),
         owed = dues.filter { it > 0 }.sum(),
-        advance = -dues.filter { it < 0 }.sum(),
+        lent = -dues.filter { it < 0 }.sum(),
         budget = settings.budget,
         month =
             if (settings.budgetMonthly) spent(entries.filter { it.date.startsWith(month) })

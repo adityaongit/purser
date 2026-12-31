@@ -15,6 +15,14 @@ class LogosTest {
                 "swiggy.stores@axb" to R.drawable.logo_swiggy,
                 "Domino's Pizza" to R.drawable.logo_dominos,
                 "OLA" to R.drawable.logo_ola,
+                "Ola Electric" to R.drawable.logo_olaelectric,
+                "Namma Metro" to R.drawable.logo_nammametro,
+                "Third Wave Coffee" to R.drawable.logo_thirdwave,
+                "THIRDWAVECOFFEE" to R.drawable.logo_thirdwave,
+                "Zomato District" to R.drawable.logo_district,
+                "Haldiram's" to R.drawable.logo_haldirams,
+                "PVR INOX Ltd" to R.drawable.logo_pvr,
+                "CANVA* 04512" to R.drawable.logo_canva,
             )
             .forEach { (who, logo) -> assertEquals(who, logo, shopLogo(who)) }
     }
@@ -29,6 +37,11 @@ class LogosTest {
                 "sharma@paytm",
                 "Apollo Tyres",
                 "Shell shaped tiles",
+                "Zara Khan",
+                "Tanishq Sharma",
+                "Canvas and frames",
+                "One more thing",
+                "H M Traders",
                 "",
             )
             .forEach { assertEquals(it, null, shopLogo(it)) }

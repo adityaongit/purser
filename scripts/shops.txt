@@ -1,0 +1,805 @@
+# The shops whose logos the app has: a name for the file, where the logo is from and the words that
+# find it. From a Play Store package, or from a website when it starts with @.
+#
+# Words are lower case with _ for a space, as they come in bank messages. One of five letters or
+# more also matches run together, so "zomato" finds ZOMATOONLINE; end it with _ when it must stand
+# alone. The longest word that matches wins. A name that is also a person's or an everyday word,
+# like Zara, needs a second word with it.
+#
+# After a change run scripts/fetch-logos.py, which gets new logos and writes ui/kit/ShopLogos.kt.
+
+# Food and cafes
+swiggy                   in.swiggy.android                            swiggy instamart
+zomato                   com.application.zomato                       zomato
+licious                  com.licious                                  licious
+starbucks                com.starbucks.in                             starbucks
+dominos                  com.Dominos                                  dominos domino_s jubilant_food
+mcdonalds                com.il.mcdelivery                            mcdonald mcdelivery
+kfc                      com.yum.kfc                                  kfc
+pizzahut                 com.yum.pizzahut                             pizza_hut pizzahut
+thirdwave                in.thirdwavecoffee.android                   third_wave_coffee thirdwave heisetasse
+bluetokai                com.bluetokaicoffee.app                      blue_tokai bluetokai
+chaayos                  com.chaayos                                  chaayos sunshine_teahouse
+ccd                      com.ccd.app.global                           cafe_coffee_day ccd coffee_day_global
+burgerking               in.burgerking.android                        burger_king burgerking restaurant_brands_asia
+subway                   com.interactgo.subway                        subway
+haldirams                com.webience.haldiram                        haldiram
+barbequenation           com.jamhub.barbeque                          barbeque_nation barbequenation
+eatclub                  com.poncho.eatclub                           eatclub
+behrouz                  com.behrouzbiryani                           behrouz
+wowmomo                  com.wowmomo.woweats                          wow_momo wowmomo
+box8                     com.poncho                                   box8
+popeyes                  com.jubl.popeyes                             popeyes
+tacobell                 com.bhpl.tacobell                            taco_bell tacobell
+theobroma                com.app.uengage.theobroma                    theobroma
+faasos                   com.faasos                                   faasos
+ovenstory                in.ovenstory                                 oven_story ovenstory
+eatsure                  com.done.faasos                              eatsure rebel_foods
+burgersingh              @burgersinghonline.com                       burger_singh burgersingh
+biryanibykilo            in.bbk.android                               biryani_by_kilo biryanibykilo
+biryaniblues             com.biryaniblues.app                         biryani_blues biryaniblues
+keventers                @keventers.com                               keventers
+baskinrobbins            com.baskin.robbinsPakistan                   baskin_robbins baskinrobbins
+havmor                   com.accrete.havmorccs                         havmor
+creamstone               com.mlpl.creamstone                           cream_stone
+krispykreme              @krispykreme.com                             krispy_kreme krispykreme
+dunkin                   com.uae.dunkin                               dunkin_
+timhortons               com.fnb.ca.ths                               tim_hortons timhortons
+costacoffee              com.costacoffee.india                        costa_coffee costacoffee
+baristacoffee            @barista.co.in                               barista_coffee
+chaipoint                com.chaipoint.chaipointblack                 chai_point chaipoint
+chaisuttabar             @chaisuttabarindia.com                       chai_sutta
+bikanervala              com.app.uengage.bikanervala                  bikanervala
+bikano                   @bikano.com                                  bikano_ bikano_chat
+sagarratna               @sagarratna.in                               sagar_ratna sagarratna
+monginis                 @monginis.net                                monginis
+chilis                   @chilisindia.com                             chili_s_grill chilis_grill
+absolutebarbecues        com.inresto.inrestoc                         absolute_barbecue ab_s_absolute
+lapinozpizza             com.app.uengage.lapinoz                      la_pino_z la_pinoz lapinoz
+mojopizza                com.mojopizza                                mojo_pizza
+jumboking                com.jumboking                                jumboking jumbo_king
+rameshwaramcafe          @therameshwaramcafe.org                      rameshwaram_cafe
+nandinimilk              @kmfnandini.coop                             nandini_milk karnataka_milk kmf_nandini nandini_parlour
+amul                     shop.amul.coop                                amul_
+motherdairy              com.estock.at.motherdairy                    mother_dairy motherdairy
+magicpin                 com.magicpin.local                           magicpin
+dineout                  com.dineout.book                             dineout
+eazydiner                com.easydiner                                eazydiner
+kwalitywalls             @kwalitywalls.in                             kwality_wall
+nothingbeforecoffee      in.fudr.nbc                                  nothing_before_coffee
+belgianwaffle            com.mlpl.belgianwaffle                        belgian_waffle
+wendys                   @wendys.com                                  wendy_s_
+carlsjr                  @carlsjr.com                                 carl_s_jr
+nandos                   co.za.nandos.nandosapp                        nando_s nandos
+bobabhai                 com.uengage.app.bobabhai                      boba_bhai
+pizzabakery              @thepizzabakery.in                           the_pizza_bakery
+meghanafoods             @meghanafoods.com                            meghana_foods
+empirerestaurant         @hotelempire.in                              empire_restaurant hotel_empire
+bakingo                  com.bakingo                                  bakingo
+toscano                  @toscano.co.in                               toscano_
+
+# Groceries and big stores
+blinkit                  com.grofers.customerapp                      blinkit grofers
+zepto                    com.zeptoconsumerapp                         zepto
+bigbasket                com.bigbasket.mobileapp                      bigbasket big_basket
+jiomart                  com.jpl.jiomart                              jiomart
+dmart                    in.dmart                                     dmart avenue_supermarts d_mart avenue_e_commerce
+smartbazaar              com.smartbazarin.website                     smart_bazaar smart_bazar smartbazaar reliance_smart reliance_fresh reliance_retail
+more                     in.moreretail.grocery                        more_retail more_supermarket more_megastore moreretail
+countrydelight           app.mycountrydelight.in.countrydelight       country_delight countrydelight
+milkbasket               com.milkbasket.app                           milkbasket
+naturesbasket            com.godrej.naturesbasketltd                  nature_s_basket natures_basket
+amazon                   in.amazon.mShop.android.shopping             amazon amzn
+flipkart                 com.flipkart.android                         flipkart
+meesho                   com.meesho.supply                            meesho
+snapdeal                 com.snapdeal.main                            snapdeal
+tatacliq                 com.tul.tatacliq                             tata_cliq tatacliq
+tataneu                  com.tatadigital.tcp                          tata_neu tataneu tata_digital
+starbazaar               com.app.starbazaar                           star_bazaar star_quik starquik
+ratnadeep                @ratnadeepretail.com                         ratnadeep
+sparhypermarket          com.spar.india                               spar_hyper spar_india
+metrowholesale           com.metro.metroestore                        metro_cash metro_wholesale
+luluhypermarket          com.akinon.lulushopping                      lulu_hyper lulu_international lulu_fashion
+nilgiris                 com.techcoracorp.nilgiris                     nilgiris_1905 nilgiris_super nilgiri_dairy
+freshtohome              com.freshtohome                              freshtohome fresh_to_home
+tendercuts               com.tendercuts.app                           tendercuts tender_cuts
+zappfresh                com.zappfresh.android.zappfresh              zappfresh
+otipy                    com.otipy.otipy                              otipy
+akshayakalpa             com.mrmilkman.akshayakalpa                   akshayakalpa
+nanduschicken            com.urbanpiper.nandus                        nandus nandu_s
+sidsfarm                 com.sidsfarm.customer                        sid_s_farm sids_farm
+kpnfarmfresh             com.kpn.android                              kpn_farm
+dealshare                com.dealshare                                dealshare
+vishalmegamart           com.vmm.android                              vishal_mega_mart vishalmegamart
+vmart                    com.vmart2.vmart2                            v_mart vmart_retail
+zudio                    com.trent.zudiofanzcode                       zudio
+maxfashion               com.applications.max                         max_fashion max_retail
+shoppersstop             shoppersstop.shoppersstop                    shoppers_stop shoppersstop
+kisankonnect             com.kisankonnect.in                          kisankonnect
+farmley                  com.winit.farmley                             farmley
+thewholetruth            @thewholetruthfoods.com                      the_whole_truth
+
+# Clothes and shoes
+myntra                   com.myntra.android                           myntra
+ajio                     com.ril.ajio                                 ajio
+decathlon                com.decathlon.app                            decathlon
+lifestyle                com.applications.lifestyle                   lifestyle_international lifestyle_store lifestylestores
+pantaloons               com.pantaloons                               pantaloons
+westside                 com.westside                                 westside trent_limited trent_ltd
+hm                       com.hm.goe                                   h_m_hennes hennes_mauritz h_m_retail
+zara                     com.inditex.zara                             zara_india zara_store zara_com inditex_trent
+uniqlo                   com.uniqlo.in.catalogue                      uniqlo
+nike                     com.nike.india                               nike
+adidas                   com.adidas.app                               adidas
+puma                     com.puma.ecom.app                            puma puma_sports
+snitch                   co.shopney.snitch                            snitch
+bewakoof                 com.bewakoof.bewakoof                        bewakoof
+souledstore              com.thesouledstore                           souled_store thesouledstore
+firstcry                 fc.admin.fcexpressadmin                      firstcry first_cry brainbees
+fabindia                 com.fabindia.shopping                        fabindia
+manyavar                 @manyavar.com                                manyavar vedant_fashions
+peterengland             com.peterengland.abfrl                       peter_england
+vanheusen                com.vanheusenindia.abfrl                      van_heusen
+allensolly               com.allensolly.abfrl                          allen_solly
+louisphilippe            com.louisphilippe.abfrl                       louis_philippe
+raymond                  com.raymond.rewards                           raymond_ltd raymond_limited raymond_shop raymond_ready
+levis                    com.levistrauss.atlas                        levi_s levis_ levi_strauss
+jackandjones             com.jackjonesindiaapp.android                 jack_jones jack_and_jones
+veromoda                 com.veromodaindia.android                     vero_moda
+uspoloassn               com.uspa.shopping.india                       us_polo u_s_polo
+tommyhilfiger            @tommy.com                                   tommy_hilfiger
+calvinklein              com.calvinklein.calvinkleinapp               calvin_klein
+marksandspencer          com.mns                                      marks_spencer marks_and_spencer
+superdry                 com.fyndwebap                                superdry
+mangofashion             com.dylvian.mango.activities                  mango_fashion mango_mng
+bata                     com.developer.bata                           bata_india bata_shoe bata_store
+skechers                 @skechers.in                                 skechers
+asics                    com.asics.india                              asics
+crocs                    @crocs.in                                    crocs_ crocs_india
+reebok                   com.reebok.abfrl                             reebok
+underarmour              @underarmour.in                              under_armour
+campusshoes              com.campus.partnersmeet                       campus_shoes campus_activewear
+neemans                  com.neemans.android                          neeman_s neemans
+urbanic                  com.urbanic                                  urbanic
+newme                    com.newme.mobile                             newme_ newme_asia
+savanafashion            com.savana.in                                savana_fashion savana_urbanic
+bonkerscorner            com.bonkerscorner.app                        bonkers_corner
+nobero                   com.nobero.app                               nobero
+damensch                 com.damensch                                 damensch
+jockey                   in.jockeyindia                                jockey_ page_industries
+clovia                   com.ipragmatech.clovia.shop                  clovia
+zivame                   com.zivame.consumer                          zivame
+wildcraft                com.omuni.wildcraft                          wildcraft
+mokobara                 com.mlpl.mokobara                             mokobara
+safaribags               @safaribags.com                              safari_bags safari_industries
+americantourister        com.amtsaudi.americantourister                american_tourister
+samsonite                com.samsonitesa                               samsonite
+nykaafashion             com.fsn.nds                                  nykaa_fashion
+rarerabbit               rarerabbit.android.app                       rare_rabbit thehouseofrare house_of_rare
+shein                    com.ril.shein                                shein_
+flipkartshopsy           com.flipkart.shopsy                          shopsy
+hopscotch                in.hopscotch.android                         hopscotch_
+limeroad                 com.shopping.limeroad                        limeroad lime_road
+libas                    libasdelhinew.android.app                    libas_in libas_ltd zivore
+
+# Watches, jewellery and glasses
+lenskart                 com.lenskart.app                             lenskart
+tanishq                  com.titancompany.tanishqapp                  tanishq_jewel tanishq_store tanishq_titan
+caratlane                com.caratlane.android                        caratlane
+giva                     co.giva.jewellery                            giva giva_jewellery
+fastrack                 @fastrack.in                                 fastrack_
+titan                    @titan.co.in                                 titan_watch titan_world world_of_titan titan_company
+casio                    @casio.com                                   casio_
+malabargold              malabargold.qburst.com.malabargold           malabar_gold
+joyalukkas               com.joyalukkas.mcstaging.twa                 joyalukkas
+bluestonejewellery       com.bluestone.android                        bluestone_com bluestone_jewel
+miabytanishq             com.titancompany.miabytanishqapp             mia_by_tanishq
+sencogold                com.india.senco                              senco_gold
+grtjewellers             com.grtjewels.oriana                         grt_jewel
+palmonas                 com.palmonas                                 palmonas
+titaneyeplus             com.titan.eyecare                            titan_eyeplus titan_eye_plus
+bhimajewellers           com.bhimaapp                                 bhima_jewel
+lalithaajewellery        com.jilaba.lalithaschemeapp                  lalithaa lalitha_jewel
+
+# Beauty and salons
+nykaa                    com.fsn.nykaa                                nykaa
+purplle                  com.manash.purplle                           purplle
+mamaearth                com.mamaearthapp                             mamaearth honasa
+minimalist               minimalistinc.android.app                     be_minimalist beminimalist uprising_science
+thedermaco               com.thedermacoapp                            the_derma_co
+plumgoodness             com.esmagico.plum                             plum_goodness
+mcaffeine                com.coffye.mcaffeine                         mcaffeine
+wowskinscience           co.tapcart.app.id_99G6QNo3nu                 wow_skin
+sugarcosmetics           com.app.sugarcosmetics                       sugar_cosmetics
+myglamm                  @myglamm.com                                 myglamm
+sephora                  com.jio.sephora                              sephora
+tirabeauty               com.ril.tira                                 tira_beauty
+forestessentials         @forestessentialsindia.com                   forest_essentials
+kamaayurveda             @kamaayurveda.in                             kama_ayurveda
+thebodyshop              com.bodyshop                                 the_body_shop
+lakme                    com.lakme.lakmesalon                          lakme_
+naturalssalon            com.naturals.app                             naturals_salon naturals_beauty
+jawedhabib               @jawedhabib.co.in                            jawed_habib
+enrichsalon              com.enrich.salonapp                          enrich_salon enrich_hair
+manmatters               com.mosaicwellness.manmatters                man_matters mosaic_wellness
+bathandbodyworks         com.apparelgroups.bathandbodyworks           bath_body bath_and_body
+foxtale                  com.devx_foxtale_app                         foxtale
+dotandkey                com.dotandkey                                dot_key dot_and_key
+himalayawellness         in.himalayawellness                          himalaya_wellness himalaya_drug
+patanjali                com.bharuwa.orderme                          patanjali
+healthandglow            com.healthandglow.oneapp                     health_glow health_and_glow
+trayahealth              com.traya.prod                               traya_health traya_
+yesmadam                 yesmadamservices.app.com.yesmadamservices    yes_madam yesmadam
+pilgrim                  @discoverpilgrim.com                         discover_pilgrim pilgrim_beauty
+innisfree                @innisfree.com                               innisfree
+
+# Home and electronics
+ikea                     com.ingka.ikea.app                           ikea
+pepperfry                com.app.pepperfry                            pepperfry
+croma                    com.app.stwtamr                              croma infiniti_retail
+reliancedigital          in.digital.reliance                          reliance_digital
+vijaysales               com.vijaysales.vscare                        vijay_sales vijaysales
+boat                     com.boAt.hearables                           imagine_marketing boat_lifestyle
+wakefit                  wakefit.co.mobile                            wakefit
+urbanladder              com.urbanladder.catalog                      urban_ladder
+homecentre               com.applications.homecentre                  home_centre home_center
+duroflex                 com.nowappstech.parivaar_duroflex             duroflex
+thesleepcompany          com.thesleepcompany                          the_sleep_company
+livspace                 com.livspace.livspacehub                     livspace
+homelane                 com.homelane.customerapp                     homelane
+asianpaints              com.apl.masterstrokes                         asian_paints
+bergerpaints             @bergerpaints.com                            berger_paints
+apple                    @apple.com                                   apple_com apple_india apple_service apple_store apple_media itunes icloud
+samsungshop              com.samsung.ecomm.global.in                  samsung
+oneplusstore             com.oneplus.mall                             oneplus one_plus
+xiaomi                   @mi.com                                      xiaomi mi_store mi_home mi_com
+realmestore              com.realmestore.app                          realme
+oppostore                com.heytap.store                             oppo_mobile oppo_india oppo_store
+vivo                     @vivo.com                                    vivo_mobile vivo_india vivo_store
+nothing                  com.nothing.smartcenter                       nothing_tech
+sony                     @sony.co.in                                  sony_india sony_center sony_centre
+lg                       com.lgeha.nuts                                lg_electronics
+noise                    com.noisefit                                 gonoise noise_store nexxbase
+dell                     com.dell.ahapp                                dell_india dell_international dell_com
+hp                       com.hp.printercontrol                         hp_india hp_inc hp_world
+lenovo                   com.lenovo.serviceit                         lenovo
+asus                     @asus.com                                    asus_
+sangeethamobiles         com.skilledanswers.sangeethacare             sangeetha_mobile sangeetha_gadget
+poorvika                 com.poorvika.ecommerce.online                poorvika
+cashify                  com.reglobe.cashify                          cashify
+havells                  com.havells.havellsone                       havells
+philips                  @philips.co.in                               philips_india philips_domestic
+dyson                    com.dyson.mobile.android                     dyson
+boultaudio               com.app.kuknda                               boult_audio boult_
+gopro                    com.gopro.smarty                             gopro_
+kentro                   com.kentcustomerapp.com                      kent_ro
+eurekaforbes             com.efl.eurekaforbes                         eureka_forbes aquaguard
+livpure                  com.livpure.safedrink                        livpure
+atomberg                 com.atomberg.app                             atomberg
+wonderchef               com.kitchenidea.wonderchefs                   wonderchef
+moglix                   com.moglix.online                            moglix
+indiamart                com.indiamart.m                              indiamart india_mart
+etsy                     com.etsy.android                             etsy_
+ebay                     com.ebay.mobile                              ebay_
+temu                     com.einnovation.temu                         temu_
+fernsnpetals             com.Clairvoyant.FernsAndPetals               ferns_n_petals ferns_and_petals fnp_
+igpgifts                 com.igp.android                              igp_com igp_gifts
+winni                    in.winni.app                                 winni_cakes winni_in winni_gifts
+floweraura               com.floweraura                               floweraura flower_aura
+hamleys                  com.hamleys_webapp                           hamleys
+miniso                   mx.com.miniso.app                            miniso
+sapnabookhouse           com.sapnaonline                              sapna_book sapnaonline
+supertails               com.coffye.dqiabm                            supertails super_tails
+headsupfortails          com.huft.app                                 heads_up_for_tails huft_
+lego                     com.lego.legobuildinginstructions            lego_
+bosch                    @bosch-home.in                               bosch_home bosch_siemens
+voltas                   com.voltas                                    voltas_
+chumbak                  com.chumbak.shopping                         chumbak
+nykaaman                 com.fsn.nykaa.man                            nykaa_man nykaaman
+kindle                   com.amazon.kindle                            kindle
+
+# Getting around
+uber                     com.ubercab                                  uber uberindia
+ola                      com.olacabs.customer                         ola olacabs ola_cabs
+rapido                   com.rapido.passenger                         rapido roppen
+nammametro               com.aum.nammametro                           namma_metro bmrcl bangalore_metro bengaluru_metro
+delhimetro               com.sraoss.dmrc                              delhi_metro dmrc
+nammayatri               in.juspay.nammayatri                         namma_yatri nammayatri juspay_namma
+yulu                     app.yulu.bike                                yulu
+zoomcar                  com.zoomcar                                  zoomcar
+redbus                   in.redbus.android                            redbus
+abhibus                  com.app.abhibus                              abhibus
+irctc                    cris.org.in.prs.ima                          irctc
+confirmtkt               com.confirmtkt.lite                          confirmtkt
+indrive                  sinet.startup.inDriver                       indrive_ indriver
+bmtc                     com.bmtc.bmtcavls                            bmtc_ bangalore_metropolitan_t namma_bmtc
+ksrtc                    com.ksrtc.awatar.new                         ksrtc_
+msrtc                    com.itms_consumer.msrtc.msrtc                msrtc_
+tgsrtc                   com.app.tsrtc                                tgsrtc tsrtc
+apsrtc                   com.apsrtc.online                            apsrtc
+gsrtc                    com.gsrtc.mobileweb                          gsrtc_
+upsrtc                   com.scsoft.upsrtcmobileapp                    upsrtc
+zingbus                  com.zingbusbtoc.zingbus                      zingbus
+intrcitysmartbus         bus.tickets.intrcity                          intrcity
+nuego                    com.gcm.nuego                                nuego_ nuego_bus greencell
+flixbus                  de.flixbus.app                               flixbus
+mumbaimetro              com.mmrda                                     mumbai_metro mumbaimetro maha_mumbai_metro mmmocl
+hyderabadmetro           @ltmetro.com                                 hyderabad_metro l_t_metro hmrl_
+chennaimetro             org.chennaimetrorail.appv1                   chennai_metro cmrl_
+kochimetro               com.transitfe                                 kochi_metro
+punemetro                org.mahametro.punemobileapp                  pune_metro maha_metro
+noidametro               mobile.scsoft.com.noida                      noida_metro nmrc_
+namobharat               @ncrtc.in                                    ncrtc rrts_ namo_bharat
+utsrailways              org.cris.aikyam                              indian_railway uts_ south_western_railway
+fastag                   @ihmcl.co.in                                 fastag nhai_ ihmcl netc_ toll_plaza
+bounceinfinity           com.bouncedaily.app                           bounce_infinity wicked_ride
+royalbrothers            com.royalbrothers                            royal_brothers
+revv                     com.selfdrive                                revv_
+savaari                  com.savaari.app                              savaari_car savaari_com
+quickride                com.disha.quickride                          quick_ride quickride
+blablacar                com.comuto                                   blablacar bla_bla_car
+chalo                    app.zophop                                   chalo_app chalo_mobility chalo_bus
+tummoc                   org.transhelp.bykerr                         tummoc
+lyft                     me.lyft.android                              lyft_
+grab                     com.grabtaxi.passenger                       grab_com grab_sg grab_rides grabtaxi
+bolt                     ee.mtakso.client                             bolt_eu bolt_ride
+careem                   com.careem.acma                              careem
+gojek                    com.gojek.app                                gojek
+gozocabs                 com.gozocabs.client                          gozo_cab gozocabs
+zyppelectric             com.zyppdelivery                             zypp_
+
+# Travel and stays
+makemytrip               com.makemytrip                               makemytrip make_my_trip mmt
+goibibo                  com.goibibo                                  goibibo
+indigo                   in.goindigo.android                          indigo_air interglobe goindigo
+airindia                 com.bets.airindia.ui                         air_india airindia
+akasa                    com.akasaair.ibe                             akasa akasaair snv_aviation
+spicejet                 com.vl.spicejet                              spicejet
+airbnb                   com.airbnb.android                           airbnb
+oyo                      com.oyo.consumer                             oyo
+easemytrip               com.easemytrip.android                       easemytrip ease_my_trip
+cleartrip                com.cleartrip.android                        cleartrip
+yatra                    com.yatra.base                               yatra_online yatra_com
+ixigo                    com.ixigo                                    ixigo le_travenues
+booking                  com.booking                                  booking_com booking_bv
+agoda                    com.agoda.mobile.consumer                    agoda
+airindiaexpress          com.airindiaexpress.AIX                      air_india_express airindia_express
+airasia                  com.airasia.mobile                           airasia air_asia
+starair                  @starair.in                                  star_air starair
+emirates                 com.emirates.ek.android                      emirates
+etihad                   com.mttnow.android.etihad                    etihad
+qatarairways             com.m.qr                                     qatar_airways
+singaporeairlines        com.amadeus.merci.client.ui                  singapore_air
+lufthansa                com.lufthansa.android.lufthansa              lufthansa
+britishairways           com.ba.mobile                                british_airways
+thaiairways              com.thaiairways.mobile                       thai_airways
+malaysiaairlines         aero.sita.lab.resmobileweb.android.mh        malaysia_airlines
+scoot                    com.flyscoot.android                         flyscoot scoot_
+vietjetair               com.vietjetair.vjmobileapp                   vietjet
+skyscanner               net.skyscanner.android.main                  skyscanner
+trivago                  com.trivago                                  trivago
+expedia                  com.expedia.bookings                         expedia
+hostelworld              com.hostelworld.app                          hostelworld
+zostel                   com.zostel.app.android                       zostel
+tajhotels                com.tajhotels.reservation                    taj_hotel indian_hotels ihcl_
+marriottbonvoy           com.marriott.mrt                             marriott
+hiltonhonors             com.hilton.android.hhonors                   hilton
+worldofhyatt             com.Hyatt.hyt                                hyatt
+itchotels                com.itc.itchotels                            itc_hotel itc_ltd_hotel
+treebo                   com.treebo.starscream                        treebo
+fabhotels                com.fabhotels.guests                         fabhotels fab_hotels
+gingerhotels             @gingerhotels.com                            ginger_hotel roots_corporation
+clubmahindra             co.clubmahindra.mahindraholidays             club_mahindra mahindra_holidays
+radissonhotels           com.radisson.hotels                          radisson
+accorall                 com.accor.appli.hybrid                       accor_ novotel ibis_hotel
+stayvista                com.vista.user                               stayvista
+klook                    com.klook                                    klook
+thomascook               com.mobicule.thomascook.tcholidayapp         thomas_cook
+sotc                     com.mobicule.sotc.holiday.consumer.app       sotc_
+veenaworld               app.veenaworld.com                           veena_world
+vfsglobal                com.vfs.italyglobal                           vfs_global vfsglobal
+pickyourtrail            com.pickyourtrail                            pickyourtrail
+thrillophilia            @thrillophilia.com                           thrillophilia
+headout                  com.tourlandish.chronos                      headout
+railyatri                com.railyatri.in.mobile                      railyatri rail_yatri
+
+# Fuel, gas and cars
+indianoil                cx.indianoil.in                              indian_oil indianoil iocl
+hpcl                     com.drivetrackplusrefuel                     hpcl hindustan_petroleum hp_petrol
+bpcl                     com.bpcl.hellob2c                            bpcl bharat_petroleum bharat_petrol
+shell                    com.shell.sitibv.retail                      shell_india shell_petrol shell_fuel
+parkplus                 com.ovunque.parkwheels                       park_plus parkplus
+spinny                   com.spinny.consumer                          spinny
+ather                    com.athermobileapp                           ather_energy
+olaelectric              com.olaelectric.companion                    ola_electric
+jiobp                    com.jiobp.pulse_charge                       jio_bp reliance_bp
+nayaraenergy             com.bct.nayaraenergy.app                     nayara
+indraprasthagas          com.CustomerApp                              indraprastha_gas igl_
+mahanagargas             com.mobicule.mgl                             mahanagar_gas mgl_
+gujaratgas               com.ggl.gujaratgas                            gujarat_gas
+adanigas                 com.namp.adani                               adani_total_gas adani_gas
+bharatgas                com.bpcl.hellob2c                             bharat_gas bharatgas
+indane                   cx.indianoil.in                               indane
+gailgas                  com.gailgas.employee                         gail_gas
+cars24                   com.cars24.seller                            cars24
+cardekho                 com.girnarsoft.cardekho                      cardekho
+droom                    in.droom                                     droom_
+gomechanic               gomechanic.retail                            gomechanic
+heromotocorp             com.customerapp.hero                          hero_motocorp
+tvsmotor                 com.tvsm.connect                              tvs_motor
+bajajauto                com.bajajconnect.rideapp                      bajaj_auto
+royalenfield             com.royalenfield.reprime                     royal_enfield
+honda                    @honda2wheelersindia.com                     honda_motorcycle honda_cars honda_2wheel
+hyundai                  com.hyundai.india.bluelink.prd               hyundai
+marutisuzuki             com.maruti.icp                               maruti_suzuki maruti_service arena_maruti nexa_
+tatamotors               com.tatamotors.oneapp                         tata_motors
+mahindra                 com.mymahindra.Live                           mahindra_and_mahindra mahindra_mahindra mahindra_first
+kia                      com.kia.uvo.in.prd                           kia_motors kia_india
+toyota                   in.co.tkm.toyotaconnect                      toyota
+statiq                   com.statiq                                   statiq
+chargezone               com.chargezone                               chargezone charge_zone
+boltearth                com.revos.bolt.android                       bolt_earth
+mrf                      com.mrftyre                                   mrf_tyre mrf_ltd mrf_t_s
+
+# Phone, internet and power
+airtel                   com.myairtelapp                              airtel
+jio                      com.jio.myjio                                jio reliance_jio jio_prepaid
+vi                       com.mventus.selfcare.activity                vodafone vi_postpaid vi_prepaid
+bsnl                     com.rma.bsnl                                 bsnl
+tataplay                 com.ryzmedia.tatasky                         tata_play tataplay tata_sky tatasky
+bescom                   com.bescom.consumerengagementmasters         bescom
+tatapower                com.sew.tatapower                            tata_power tatapower
+adanielectricity         com.adani.adanielectricity                   adani_electricity
+actfibernet              com.act.mobile.apps                          act_fibernet atria_convergence act_broadband
+hathway                  com.hathwayapp                               hathway
+excitel                  com.scaleforce.mobile.myexcitel               excitel
+spectra                  com.spectra.consumer                          spectra_net spectranet
+dishtv                   com.dishtvsmartplus.tv.dongle                dish_tv dishtv
+sundirect                com.sundirect.rbuzz.retailerapp              sun_direct sundirect
+d2h                      com.sd2labs.infinity                         d2h_ videocon_d2h
+gtplsaathi               com.gtpl.lco                                 gtpl_
+railwire                 @railwire.co.in                              railwire railtel
+asianetbroadband         com.asianet_clientapp                         asianet_broadband asianet_satellite
+alliancebroadband        com.iintelligas.abspl.app                    alliance_broadband
+bses                     com.bseslivemeterapp                         bses_
+mahavitaran              com.msedcl.app                               mahavitaran mahadiscom msedcl
+tangedco                 com.tneb.tangedco                            tangedco tneb_ tnpdcl
+tgspdcl                  supply.power.tsspdcl                         tgspdcl tsspdcl
+apspdcl                  com.apspdcl.htconsumer                       apspdcl
+kseb                     com.mobile.kseb                              kseb_
+uppcl                    com.pspl.consumer                            uppcl
+pspcl                    in.pspcl.distribution.cs                     pspcl
+dhbvn                    yeah.deepsan.dhbvn                           dhbvn uhbvn
+bwssb                    com.bwssbpayment.cms                          bwssb bangalore_water
+hescom                   consumerapp.bsmart.bcits.HESCOMcis           hescom
+cesc                     cesc.co.in                                   cesc_ calcutta_electric
+torrentpower             connect.torrentpower                         torrent_power
+jaipurdiscom             consumerapp.bsmart.bcits.JVVNLcis             jvvnl jaipur_vidyut
+delhijalboard            gov.delhijalboard.djb                         delhi_jal_board
+
+# Health and fitness
+apollo                   com.apollo.patientapp                        apollo_pharm apollo_247 apollo247 apollo_24
+tata1mg                  com.aranoah.healthkart.plus                  tata_1mg 1mg tata1mg
+netmeds                  com.NetmedsMarketplace.Netmeds               netmeds
+medplus                  com.medplus.mobile.android                   medplus
+pharmeasy                com.phonegap.rxpal                           pharmeasy
+practo                   com.practo.fabric                            practo
+cultfit                  fit.cure.android                             cult_fit cultfit curefit cure_fit
+drlalpathlabs            pathlabs.com.pathlabs                        dr_lal lal_pathlab
+thyrocare                com.illionsoft.thyrocare                     thyrocare
+metropolishealthcare     com.mhl                                      metropolis_health metropolis_lab
+agilusdiagnostics        com.srllimited.srl                           agilus srl_diagnostic
+redcliffelabs            com.redcliffelabs                            redcliffe
+orangehealth             in.orangehealth.patient                      orange_health
+healthians               com.healthians.main.healthians               healthians
+manipalhospitals         com.manipal.manipallifeson                   manipal_hospital manipal_health
+fortis                   com.fortis.myFortis                           fortis_
+maxhealthcare            com.maxhealthcare                            max_healthcare max_super_spec max_hospital
+narayanahealth           org.narayanahealth.nhcare                    narayana_health narayana_hrudayalaya
+asterdm                  @asterhospitals.in                           aster_dm aster_hospital aster_cmi aster_pharmacy
+cloudninehospitals       com.cloudnine                                cloudnine kids_clinic_india
+medanta                  com.medantapatient.app                       medanta
+rainbowhospital          com.sparctechnologies.rainbow                rainbow_child
+truemeds                 com.intellihealth.truemeds                   truemeds
+wellnessforever          com.c2info.wellnessforever                   wellness_forever
+healthkart               com.healthkart.healthkart                    healthkart bright_lifecare
+muscleblaze              com.muscleblaze                              muscleblaze
+clovedental              com.clove.patient                            clove_dental
+healthifyme              com.healthifyme.basic                        healthifyme healthify
+pristyncare              com.pristyncare.patientapp                   pristyn
+goldsgym                 @goldsgym.in                                 gold_s_gym golds_gym
+anytimefitness           com.anytimefitness.userapp                   anytime_fitness
+playo                    com.techmash.playo                           playo_ playo_app
+hudle                    com.hudle.consumer.app                       hudle_
+strava                   com.strava                                   strava
+sakraworldhospital       com.sakraworldhospital.patientapp            sakra_world
+apollohospitals          com.apollo.android                            apollo_hospital apollo_clinic apollo_diagnostic
+
+# Insurance
+lic                      com.lic.liccustomer                          lic lic_of_india life_insurance_corp
+policybazaar             com.policybazaar                             policybazaar
+starhealth               com.star.customer_app                        star_health
+acko                     com.acko.android                             acko
+nivabupa                 com.maxbupa.healthapp                        niva_bupa
+carehealth               com.religare.healthinsurance                 care_health
+hdfcergo                 com.hdfcergo.hdfcergoevents                  hdfc_ergo
+icicilombard             com.icicilombard.ozoneplus                   icici_lombard
+digitinsurance           com.godigit.digit                            go_digit digit_insurance
+tataaig                  com.tataaig.android                          tata_aig
+bajajallianz             @bajajallianz.com                            bajaj_allianz bajaj_general
+sbilife                  com.sbilife.smartcare                        sbi_life
+sbigeneral               com.sbig.insurance                            sbi_general
+hdfclife                 com.hdfcclife.activities                     hdfc_life
+iciciprudentiallife      com.ipru.iciciprulife.customer.release       icici_prudential_life icici_pru
+axismaxlife              com.maxlifeinsurance.www.twa                 max_life
+tataaia                  com.tataaialife                              tata_aia
+insurancedekho           @insurancedekho.com                          insurancedekho
+newindiaassurance        com.nia.customer                             new_india_assurance
+turtlemint               in.mintpro                                   turtlemint
+
+# Investing and loans
+zerodha                  com.zerodha.kite3                            zerodha
+groww                    com.nextbillion.groww                        groww nextbillion
+upstox                   in.upstox.app                                upstox
+angelone                 com.msf.angelmobile                          angel_one angelone angel_broking
+indmoney                 in.indwealth                                 indmoney
+coindcx                  com.coindcx.btc                              coindcx
+deltaexchange            com.deltaexchangeindia                       delta_exchange
+bajajfinserv             org.altruist.BajajExperia                    bajaj_finance bajaj_finserv
+navi                     com.naviapp                                  navi_technologies navi_finserv
+kuvera                   com.gooogle.android.kuvera.app               kuvera_ kuvera_in
+smallcase                com.smallcase.android                        smallcase
+dhan                     com.dhan.live                                dhan_app dhanhq raise_securities moneylicious
+5paisa                   com.fivepaisa.tradebetter                    5paisa
+motilaloswal             com.moamc.investorapp                        motilal_oswal
+icicidirect              com.icicidirect.idirectsuper                 icici_direct icicidirect icici_securities
+hdfcsecurities           com.hsl.investright                          hdfc_securities hdfc_sky
+kotaksecurities          com.kotak.neo                                kotak_securities kotak_neo
+sharekhan                com.sharekhan.androidsharemobile             sharekhan
+etmoney                  com.smartspends                              et_money etmoney
+scripbox                 com.scripbox.takecharge                      scripbox
+jar                      com.jar.app                                  jar_app jar_gold changejar
+niyo                     finance.global.travel.niyo                   niyo_ goniyo
+onecard                  com.creditcard.onecard                       onecard one_card fpl_technologies
+kreditbee                com.kreditbee.android                        kreditbee
+moneyview                com.whizdm.moneyview.loans                   moneyview money_view
+cashe                    co.tslc.cashe.android                        cashe_
+fibe                     com.earlysalary.android                      earlysalary fibe_
+freecharge               com.freecharge.android                       freecharge
+wazirx                   com.wrx.wazirx                               wazirx
+coinswitch               com.coinswitch.kuber                         coinswitch
+binance                  com.binance.dev                              binance
+coinbase                 com.coinbase.android                         coinbase
+zebpay                   zebpay.Application                           zebpay
+muthootfinance           com.muthootfinance.imuthoot                  muthoot
+manappuram               com.mgc.ogl                                  manappuram
+iiflfinance              com.iifl.mobile.hfc                          iifl_
+tatacapital              com.snapwork.tcl                             tata_capital
+homecredit               com.portal.hcin                              home_credit
+poonawallafincorp        com.poonawallafincorp.loan.emi.payment.card.upi.mf poonawalla_fincorp
+adityabirlacapital       com.adityabirla.finance                      aditya_birla_capital aditya_birla_finance aditya_birla_sun aditya_birla_health
+landtfinance             com.ltfs.d2c                                 l_t_finance
+stablemoney              in.stablemoney.app                           stable_money
+wintwealth               com.fourdegreewater.wintwealth               wint_wealth
+npsprotean               nps.nps                                       nps_trust protean_egov
+
+# Learning
+udemy                    com.udemy.android                            udemy
+coursera                 org.coursera.android                         coursera
+duolingo                 com.duolingo                                 duolingo
+unacademy                com.unacademyapp                             unacademy
+physicswallah            xyz.penpencil.physicswala                    physics_wallah physicswallah
+byjus                    com.byjus.thelearningapp                     byju_s byjus
+vedantu                  com.vedantu.app                              vedantu
+khanacademy              org.khanacademy.android                      khan_academy
+upgrad                   com.upgrad.student                           upgrad_
+simplilearn              com.mobile.simplilearn                       simplilearn
+scaler                   com.scaler.app                               scaler_academy interviewbit
+greatlearning            com.lms.greatlakes                           great_learning
+skillshare               com.skillshare.Skillshare                    skillshare
+leetcode                 com.leetcode.android                         leetcode
+allen                    digital.allen.study                          allen_career allen_digital
+aakash                   com.byjus.aakash.thelearningapp              aakash_educational aakash_institute
+testbook                 com.testbook.tbapp                           testbook
+adda247                  com.adda247.app                              adda247
+cuemath                  com.cuelearn.cuemathapp                      cuemath
+kumon                    com.kumon.mykumon                             kumon
+medium                   com.medium.reader                            medium_com a_medium_corp medium_monthly medium_annual
+substack                 com.substack.app                             substack
+edx                      org.edx.mobile                               edx_
+geeksforgeeks            free.programming.programming                 geeksforgeeks
+grammarly                com.grammarly.android.keyboard               grammarly
+
+# Subscriptions
+netflix                  com.netflix.mediaclient                      netflix
+spotify                  com.spotify.music                            spotify
+youtube                  com.google.android.youtube                   youtube
+hotstar                  in.startv.hotstar                            hotstar jiohotstar
+primevideo               com.amazon.avod.thirdpartyclient             prime_video primevideo amazon_prime
+chatgpt                  com.openai.chatgpt                           openai chatgpt
+claude                   com.anthropic.claude                         anthropic claude_ai
+sonyliv                  com.sonyliv                                  sonyliv sony_liv culver_max
+zee5                     com.graymatrix.did                           zee5 zee_5
+audible                  com.audible.application                      audible
+microsoft                com.microsoft.office.officehubrow            microsoft msft
+linkedin                 com.linkedin.android                         linkedin
+discord                  com.discord                                  discord
+github                   com.github.android                           github
+notion                   notion.id                                    notion_labs notion_so
+figma                    com.figma.mirror                             figma
+canva                    com.canva.editor                             canva_
+adobe                    com.adobe.reader                             adobe
+gaana                    com.gaana                                    gaana_
+jiosaavn                 com.jio.media.jiobeats                       jiosaavn saavn
+applemusic               @music.apple.com                             apple_music
+aha                      ahaflix.tv                                   aha_video aha_ott arha_media
+sunnxt                   com.suntv.sunnxt                             sun_nxt sunnxt
+hoichoi                  com.viewlift.hoichoi                         hoichoi
+mubi                     com.mubi                                     mubi_
+crunchyroll              com.crunchyroll.crunchyroid                  crunchyroll
+twitch                   tv.twitch.android.app                        twitch_
+x                        @x.com                                       x_corp twitter
+snapchat                 com.snapchat.android                         snapchat snap_inc
+tinder                   com.tinder                                   tinder
+bumble                   com.bumble.app                               bumble_
+hinge                    co.hinge.app                                 hinge_
+bharatmatrimony          com.bharatmatrimony                          bharatmatrimony matrimony_com
+shaadicom                com.shaadi.android                           shaadi_com people_interactive
+jeevansathi              com.jeevansathi.android                      jeevansathi
+truecaller               com.truecaller                               truecaller
+telegram                 org.telegram.messenger                       telegram
+reddit                   com.reddit.frontpage                         reddit
+zoom                     us.zoom.videomeetings                        zoom_us zoom_video zoom_com
+slack                    com.Slack                                    slack_
+dropbox                  com.dropbox.android                          dropbox
+evernote                 com.evernote                                 evernote
+todoist                  com.todoist                                  todoist doist
+headspace                com.getsomeheadspace.android                 headspace
+calm                     com.calm.android                             calm_com
+nordvpn                  com.nordvpn.android                          nordvpn nord_vpn nordsec
+expressvpn               com.expressvpn.vpn                           expressvpn
+surfshark                com.surfshark.vpnclient.android              surfshark
+proton                   ch.protonvpn.android                         protonmail proton_ag proton_vpn
+1password                com.onepassword.android                      1password agilebits
+gitlab                   @gitlab.com                                  gitlab
+vercel                   @vercel.com                                  vercel
+netlify                  @netlify.com                                 netlify
+supabase                 @supabase.com                                supabase
+digitalocean             @digitalocean.com                            digitalocean digital_ocean
+amazonwebservices        @aws.amazon.com                              aws_ amazon_web amazonaws
+cloudflare               @cloudflare.com                              cloudflare
+godaddy                  app.over.editor                              godaddy
+namecheap                com.namecheap.android                        namecheap
+hostinger                com.hostinger.agent                          hostinger
+shopify                  com.shopify.mobile                           shopify
+wordpress                org.wordpress.android                        wordpress automattic
+wix                      com.wix.admin                                wix_
+squarespace              com.squarespace.android.squarespaceapp       squarespace
+midjourney               @midjourney.com                              midjourney
+perplexity               ai.perplexity.app.android                    perplexity
+cursor                   @cursor.com                                  cursor_ai cursor_usage anysphere
+replit                   com.replit.app                               replit
+jetbrains                @jetbrains.com                               jetbrains
+framer                   @framer.com                                  framer_
+miro                     com.realtimeboard                            miro_com realtimeboard
+atlassian                @atlassian.com                               atlassian
+clickup                  co.mangotechnologies.clickup                 clickup
+asana                    com.asana.app                                asana_
+linear                   @linear.app                                  linear_app linear_orbit
+grok                     ai.x.grok                                    grok_ xai_
+elevenlabs               io.elevenlabs.coreapp                        elevenlabs
+suno                     com.suno.android                             suno_
+scribd                   com.scribd.app.reader0.docs                  scribd
+pocketfm                 com.radio.pocketfm                           pocket_fm pocketfm
+kukufm                   com.vlv.aravali                              kuku_fm kukufm
+timesprime               com.timesprime.timesprimeandroid             times_prime
+thehindu                 com.mobstac.thehindu                         the_hindu thg_publishing
+economictimes            com.et.reader.activities                     economic_times
+indianexpress            com.indianexpress.android                    indian_express
+newyorktimes             com.nytimes.android                          new_york_times nytimes
+inshorts                 com.nis.app                                  inshorts
+patreon                  com.patreon.android                          patreon
+buymeacoffee             @buymeacoffee.com                            buymeacoffee buy_me_a_coffee
+topmate                  app.topmate.io                               topmate
+
+# Games and going out
+bookmyshow               com.bt.bms                                   bookmyshow bigtree
+district                 com.application.zomato.district              district_by_zomato zomato_district district_movies
+pvr                      com.net.pvr                                  pvr pvrinox pvr_inox inox inox_leisure
+steam                    com.valvesoftware.android.steam.community    steamgames steam_games steam_purchase
+playstation              com.scee.psxandroid                          playstation
+xbox                     com.microsoft.xboxone.smartglass             xbox
+nintendo                 com.nintendo.znsa                            nintendo
+epicgames                com.epicgames.ega                             epic_games
+riotgames                com.riotgames.mobile.leagueconnect           riot_games
+krafton                  @krafton.com                                 krafton bgmi_
+garenafreefire           com.dts.freefiremax                          garena free_fire
+dream11                  com.dream11.fantasy.cricket.football.kabaddi  dream11
+my11circle               com.games24x7.my11circle.fantasycricket      my11circle
+roblox                   com.roblox.client                            roblox
+wonderla                 @wonderla.com                                wonderla
+timezone                 @timezonegames.com                           timezone_ent timezone_game
+smaaash                  in.smaaash.app                               smaaash
+cinepolis                com.ia.cinepolis.india                       cinepolis
+mirajcinemas             io.enpointe.miraj_cinema                     miraj_cinema
+paytminsider             in.insider.consumer                          insider_in paytm_insider wasteland_ent
+allevents                com.amitech.allevents                        allevents
+snowworld                @snowworld.in                                snow_world
+
+# Couriers, homes and services
+urbancompany             com.urbanclap.urbanclap                      urban_company urbancompany urbanclap
+porter                   com.theporter.android.customerapp            porter_in theporter smartshift
+delhivery                com.delhiveryConsigneeApp                    delhivery
+indiapost                info.indiapost.daksewa                       india_post indiapost department_of_post
+nobroker                 com.nobroker.app                             nobroker no_broker
+mygate                   com.mygate.user                              mygate
+olx                      com.olx.southasia                            olx
+borzo                    global.dostavista.client                     borzo wefast
+dtdc                     com.ship.ebooking                             dtdc_
+ecomexpress              com.ecomexpress.oneBoarding                  ecom_express
+xpressbees               @xpressbees.com                              xpressbees
+ekart                    @ekartlogistics.com                          ekart_ instakart
+shadowfax                in.shadowfax.gandalf                          shadowfax
+fedex                    com.fedex.ida.android                        fedex
+dhl                      com.dhl.exp.dhlmobile                        dhl_
+ups                      com.ups.mobile.android                       ups_india united_parcel
+shiprocket               com.shiprocket.shiprocket                    shiprocket
+magicbricks              com.timesgroup.magicbricks                   magicbricks magic_bricks
+99acres                  com.nnacres.app                              99acres info_edge
+housingcom               com.locon.housing                            housing_com locon_solutions
+nestaway                 com.nestaway.customerapp                     nestaway nest_away
+stanzaliving             com.stanzaliving.app                         stanza_living
+zolostays                com.zelo.customer                            zolostays zolo_
+wework                   com.wework.ondemand                          wework
+awfis                    com.awfis.mobile                             awfis
+regus                    com.regus                                    regus_
+justdial                 com.justdial.search                          justdial just_dial
+apnacomplex              @apnacomplex.com                             apnacomplex anacity
+addaapartment            com.threefiveeight.adda                      adda_io 3five8
+pronto                   @withpronto.com                              withpronto pronto_home
+snabbit                  com.snabbit.customer                         snabbit
+uclean                   com.ucleanlaundry                            uclean
+tumbledry                com.quickdrycleaning.tumbledry               tumbledry tumble_dry
+rentomojo                com.rentomojo                                rentomojo edunetwork
+furlenco                 com.furlenco.android                         furlenco house_of_kieraya
+cityfurnish              com.cityfurnish                              cityfurnish
+naukri                   naukriApp.appModules.login                   naukri
+internshala              com.internshala.app                          internshala
+upwork                   com.upwork.android.apps.main                 upwork
+fiverr                   com.fiverr.fiverr                            fiverr
+ketto                    org.ketto.sip                                ketto
+milaap                   org.milaap.app.android                       milaap_social milaap_org
+giveindia                @giveindia.org                               giveindia give_india
+iskcon                   com.krsna                                     iskcon
+ishafoundation           @isha.sadhguru.org                           isha_foundation isha_yoga
+tirumalatirupati         com.ttdapp                                   tirumala_tirupati ttd_ tirupati_devasthanam
+unicef                   @unicef.org                                  unicef
+incometax                in.gov.incometaxindia.android                 income_tax tin_nsdl cbdt_
+gst                      com.gstn.eservicesapp                         gst_payment gstn_
+passportseva             gov.mea.pspv2                                passport_seva
+mparivahan               com.nic.mparivahan                           mparivahan parivahan_sewa
+
+# Payment apps and companies
+gpay                     com.google.android.apps.nbu.paisa.user       google_pay gpay
+google                   com.google.android.googlequicksearchbox      google
+phonepe                  com.phonepe.app                              phonepe
+paytm                    net.one97.paytm                              paytm
+cred                     com.dreamplug.androidapp                     cred
+mobikwik                 com.mobikwik_new                             mobikwik
+lazypay                  com.citrus.citruspay                         lazypay
+bhim                     in.org.npci.upiapp                           bhim_
+paypal                   com.paypal.android.p2pmobile                 paypal
+wise                     com.transferwise.android                     wise_payments transferwise
+westernunion             com.westernunion.moneytransferr3app.in       western_union
+supermoney               money.super.payments                         super_money supermoney
+kiwi                     in.gokiwi.kiwitpap                           kiwi_upi gokiwi
+popclub                  com.popclub.android                          popclub
+razorpay                 com.razorpay.payments.app                    razorpay
+cashfree                 @cashfree.com                                cashfree
+instamojo                @instamojo.com                               instamojo
+payu                     payumoney.merchantapp                         payu_
+pinelabs                 com.pinelabs.pinelabsone                     pine_labs pinelabs
+ccavenue                 com.ccavenue.mars.mobile                     ccavenue avenues_india
+phonepebusiness          com.phonepe.app.business                     phonepe_business
+bharatpe                 com.bharatpe.app                             bharatpe
+juspay                   @juspay.in                                   juspay

@@ -209,7 +209,10 @@ fun planCsvImport(
                 // Without a Type column, a minus sign means money out.
                 rawAmount.startsWith('-') || rawAmount.startsWith('−') -> Kind.OUT
                 else -> Kind.IN
-            } ?: throw Skip("type “${cell(typeAt)}” is not Cash In, Cash Out, Udhaar or Transfer")
+            }
+                ?: throw Skip(
+                    "type “${cell(typeAt)}” is not Cash In, Cash Out, Udhaar taken, Udhaar given or Transfer"
+                )
 
         val old = known?.takeIf { it.bookId == book.id }
         // An ID from another book, or none, gets a fresh one.
@@ -218,7 +221,7 @@ fun planCsvImport(
             if (at < 0) was else cell(at).ifEmpty { null }?.let(read)
 
         val partyId = column(partyAt, old?.partyId) { partyNamed(it, book.id).id }
-        if (kind == Kind.CREDIT && partyId == null) throw Skip("udhaar needs a party")
+        if (kind.isUdhaar && partyId == null) throw Skip("udhaar needs a party")
         val entry =
             (old ?: Entry(freshId, book.id, date, kind, amount = amount)).copy(
                 date = date,
@@ -228,8 +231,8 @@ fun planCsvImport(
                 partyId = partyId,
                 item = column(categoryAt, old?.item) { it }.orEmpty(),
                 note = column(noteAt, old?.note) { it }.orEmpty(),
-                mode = column(modeAt, old?.mode, ::parseMode).takeIf { kind != Kind.CREDIT },
-                account = column(accountAt, old?.account) { it },
+                mode = column(modeAt, old?.mode, ::parseMode).takeIf { !kind.isUdhaar },
+                account = column(accountAt, old?.account) { it }.takeIf { !kind.isUdhaar },
                 toAccount = column(toAccountAt, old?.toAccount) { it }.takeIf { kind == Kind.MOVE },
             )
         if (old == null) added += entry
@@ -281,7 +284,10 @@ private fun parseKind(s: String): Kind? =
         "-",
         "−" -> Kind.OUT
         "udhaar",
+        "udhaar taken",
         "credit" -> Kind.CREDIT
+        "udhaar given",
+        "lent" -> Kind.LENT
         "transfer" -> Kind.MOVE
         else -> null
     }

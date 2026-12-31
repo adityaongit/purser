@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavController
@@ -27,6 +28,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.ui.book.ActivityScreen
 import dev.adityaongit.expenses.ui.book.BookScreen
 import dev.adityaongit.expenses.ui.book.BookSettingsScreen
@@ -34,8 +36,11 @@ import dev.adityaongit.expenses.ui.book.PartyScreen
 import dev.adityaongit.expenses.ui.entry.EntryEditScreen
 import dev.adityaongit.expenses.ui.entry.EntryScreen
 import dev.adityaongit.expenses.ui.home.HomeScreen
+import dev.adityaongit.expenses.ui.kit.LocalAppBackdrop
 import dev.adityaongit.expenses.ui.kit.LocalNotifier
 import dev.adityaongit.expenses.ui.kit.Notifier
+import dev.adityaongit.expenses.ui.kit.backdropSource
+import dev.adityaongit.expenses.ui.kit.rememberBackdrop
 import dev.adityaongit.expenses.ui.report.ReportScreen
 import dev.adityaongit.expenses.ui.settings.AccountScreen
 import dev.adityaongit.expenses.ui.settings.AccountsScreen
@@ -92,10 +97,12 @@ fun AppNav(asked: Intent?, done: () -> Unit) {
     // Pages push in from the right over the one below, which drifts a third as far, as iOS does.
     val ease = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
     val slide = tween<IntOffset>(420, easing = ease)
-    CompositionLocalProvider(LocalNotifier provides notifier) {
+    val backdrop = rememberBackdrop()
+    CompositionLocalProvider(LocalNotifier provides notifier, LocalAppBackdrop provides backdrop) {
         NavHost(
             nav,
             startDestination = HomeRoute,
+            modifier = Modifier.backdropSource(backdrop),
             enterTransition = { slideInHorizontally(slide) { it } },
             exitTransition = {
                 slideOutHorizontally(slide) { -it / 3 } + fadeOut(tween(420), 0.6f)
@@ -153,16 +160,24 @@ fun AppNav(asked: Intent?, done: () -> Unit) {
     LaunchedEffect(asked) {
         val book = asked?.getStringExtra(OPEN_BOOK)
         val entry = asked?.getStringExtra(OPEN_ENTRY)
-        val add = asked?.action == ADD_ENTRY
-        if (add || book != null && entry != null) {
+        val forHome =
+            when (asked?.action) {
+                ADD_ENTRY -> {
+                    val kind = asked.getStringExtra(ADD_KIND)
+                    Asked.Add(Kind.entries.find { it.name == kind } ?: Kind.OUT)
+                }
+                SEARCH -> Asked.Search
+                else -> null
+            }
+        if (forHome != null || book != null && entry != null) {
             reopened = true
-            // A form that is open may be half filled in: an entry opens over it, and a new one
+            // A form that is open may be half filled in: an entry opens over it, and the rest
             // waits.
             val filling = nav.currentDestination?.hasRoute<EntryEditRoute>() == true
-            if (add && !filling) {
+            if (forHome != null && !filling) {
                 nav.popBackStack(HomeRoute, inclusive = false)
-                app.addAsked = true
-            } else if (!add && app.store.entry(entry!!).first() != null)
+                app.asked = forHome
+            } else if (forHome == null && app.store.entry(entry!!).first() != null)
                 nav.navigate(EntryRoute(book!!, entry))
             // Last, as it restarts this effect.
             done()

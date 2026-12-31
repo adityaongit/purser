@@ -14,7 +14,8 @@ if not SERIAL.startswith("emulator-"):
 ADB = shutil.which("adb") or os.path.expanduser("~/Library/Android/sdk/platform-tools/adb")
 random.seed(7)
 today = date.today()
-sql = ["PRAGMA foreign_keys=ON;", "BEGIN;", "DELETE FROM captures WHERE id LIKE 'demo-%';", "DELETE FROM projects WHERE id LIKE 'demo-%';"]
+sql = ["PRAGMA foreign_keys=ON;", "BEGIN;", "DELETE FROM captures WHERE id LIKE 'demo-%';", "DELETE FROM projects WHERE id LIKE 'demo-%';",
+       "DELETE FROM accounts WHERE id LIKE 'demo-%';"]
 count = 0
 
 
@@ -36,11 +37,18 @@ def book(id, name, tint, categories, budget=0, limits=None, business="personal",
            settingsJson=json.dumps({"categories": categories, "tint": tint, "budget": budget * 100, "categoryBudgets": {k: v * 100 for k, v in (limits or {}).items()}}))
 
 
-def party(book, id, name):
-    insert("parties", id=f"demo-{id}", projectId=f"demo-{book}", name=name, updatedAt=millis(today))
+def party(book, id, name, phone=None):
+    insert("parties", id=f"demo-{id}", projectId=f"demo-{book}", name=name, updatedAt=millis(today), phone=phone)
 
 
-def entry(book, ago, kind, item, rupees, note="", mode=None, account=None, time=None, party=None, message=None, who=""):
+def account(id, name, mode, rupees):
+    """An account and what is in it now."""
+    now = millis(today, datetime.now().strftime("%H:%M"))
+    sql.append(f"DELETE FROM accounts WHERE name={q(name)};")
+    insert("accounts", id=f"demo-{id}", name=name, mode=mode, createdAt=now, balance=round(rupees * 100), balanceAt=now)
+
+
+def entry(book, ago, kind, item, rupees, note="", mode=None, account=None, time=None, party=None, message=None, who="", split=None):
     """[message] is the bank SMS an auto-logged entry came from."""
     global count
     count += 1
@@ -50,11 +58,12 @@ def entry(book, ago, kind, item, rupees, note="", mode=None, account=None, time=
         t = min(t, datetime.now().strftime("%H:%M"))
     id = f"demo-e{count}"
     insert("entries", id=id, projectId=f"demo-{book}", date=str(d), kind=kind, partyId=party and f"demo-{party}", item=item, qty=0, rate=0,
-           amount=round(rupees * 100), note=note, createdAt=millis(d, t), updatedAt=millis(d, t), mode=mode, time=t, account=account)
+           amount=round(rupees * 100), note=note, createdAt=millis(d, t), updatedAt=millis(d, t), mode=mode, time=t, account=account, splitId=split)
     if message:
         source, text, ref = message
+        sender = {"HDFC Bank": "VM-HDFCBK-S", "ICICI Bank": "VM-ICICIB-S", "SBI": "VM-SBIUPI-S"}[source]
         insert("captures", id=f"demo-c{count}", at=millis(d, t), source=source, text=text, kind=kind, amount=round(rupees * 100), who=who,
-               account=account, ref=ref, note=note, entryId=id)
+               account=account, ref=ref, note=note, entryId=id, sender=sender)
 
 
 HDFC, ICICI, SBI = "HDFC Bank ··1234", "ICICI Bank Credit Card ··7001", "SBI ··4321"
@@ -95,6 +104,18 @@ upi(0, "Sharma Tea Stall", "Tea & snacks", 40, time="09:20")
 upi(0, "Uber", "Transport", 236, time="09:55")
 card(0, "Blinkit", "Groceries", 742.5, "11:05")
 entry("me", 1, "OUT", "Food", 450, "Lunch with the team", "CASH", time="13:40")
+
+# Friends who owe their part of a dinner, and one who took a loan.
+party("me", "ravi", "Ravi Menon", "98765 43210")
+party("me", "neha", "Neha Kapoor")
+for share, who in [(850, None), (850, "ravi"), (850, "neha")]:
+    entry("me", 1, "OUT", "" if who else "Food", share, "Dinner at Toit", "UPI", HDFC, "21:15", party=who, split="demo-dinner")
+entry("me", 6, "LENT", "", 5000, "Till payday", party="ravi")
+
+account("hdfc", HDFC, "BANK", 84250)
+account("sbi", SBI, "BANK", 31400)
+account("icici", ICICI, "CARD", -18760)
+account("cash", "Cash", "CASH", 2350)
 
 # A renovation: credit from shops, a budget with limits.
 book("home", "Home renovation", 2, ["Material", "Labour", "Electrical", "Plumbing", "Paint", "Tiles"], 800000, {"Material": 250000, "Labour": 220000, "Electrical": 60000, "Paint": 40000}, days_old=70)

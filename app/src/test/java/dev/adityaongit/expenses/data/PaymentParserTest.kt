@@ -509,4 +509,18 @@ class PaymentParserTest {
             assertTrue("$ms ms for ${text.take(40)}", ms < 200)
         }
     }
+
+    @Test
+    fun `reads what is left in the account, and never a card's limit`() {
+        fun left(text: String) = parsePayment("VM-HDFCBK", text, at)?.balance
+        val paid = "Rs.200 debited from A/c XX1234 on 12-12-26 to Ravi."
+        assertEquals(5000_27L, left("$paid Avl Bal Rs.5000.27 Not you? Call 1800"))
+        assertEquals(9000_00L, left("$paid Bal INR 9000.00-PNB"))
+        assertEquals(9134_15L, left("$paid Available balance is Rs. 9,134.15."))
+        assertEquals(100_00L, left("$paid Avl Bal:INR 100"))
+        assertNull(left(paid))
+        assertNull(left("$paid Avl Limit: INR 1,18,000.00"))
+        assertNull(left("$paid Avl Bal Rs.500.00 DR"))
+        assertNull(left("$paid Keep min bal Rs.500"))
+    }
 }

@@ -139,10 +139,25 @@ class LedgerTest {
     }
 
     @Test
-    fun oppositeSwapsInAndOutOnly() {
+    fun oppositeSwapsEveryKindButATransfer() {
         assertEquals(Kind.OUT, Kind.IN.opposite())
         assertEquals(Kind.IN, Kind.OUT.opposite())
-        assertNull(Kind.CREDIT.opposite())
+        assertEquals(Kind.LENT, Kind.CREDIT.opposite())
+        assertEquals(Kind.CREDIT, Kind.LENT.opposite())
+        assertNull(Kind.MOVE.opposite())
+    }
+
+    @Test
+    fun udhaarGivenIsOwedToYouUntilTheyPay() {
+        val rows =
+            listOf(
+                entry("2026-12-01", Kind.LENT, 900_00, "ravi"),
+                entry("2026-12-02", Kind.IN, 400_00, "ravi"),
+            )
+        assertEquals(-500_00L, dues(rows)["ravi"])
+        assertEquals(listOf(-500_00L, -900_00L), partyLedger("ravi", rows).map { it.dueAfter })
+        // Giving it moved no cash; only what they paid did.
+        assertEquals(400_00L, lines(rows).first().balance)
     }
 
     @Test

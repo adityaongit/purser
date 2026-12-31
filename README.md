@@ -7,13 +7,13 @@
 **Cash books that fill themselves in.**<br>
 A native Android expense tracker that reads your bank's messages on your phone, and keeps them there.
 
-[**Download the APK**](https://github.com/adityaongit/purser/releases/latest) · Android 8 or later · 3 MB · no account, no server, no ads
+[**Download the APK**](https://github.com/adityaongit/purser/releases/latest) · Android 8 or later · 5 MB · no account, no server, no ads
 
 <br>
 
-<img src="docs/images/home.webp" width="24%" alt="Home: total balance, this month, books and latest entries">
-<img src="docs/images/book.webp" width="24%" alt="A book: balance, budget and entries by day">
-<img src="docs/images/charts.webp" width="24%" alt="Charts: spending by category and account">
+<img src="docs/images/home.webp" width="24%" alt="Home: total balance, this month, what you owe and are owed, and the books">
+<img src="docs/images/book.webp" width="24%" alt="A book: entries by day with the shops' logos, under a glass tab bar">
+<img src="docs/images/charts.webp" width="24%" alt="Charts: spending by category">
 <img src="docs/images/entry.webp" width="24%" alt="One entry, with the bank message it came from">
 
 </div>
@@ -30,25 +30,29 @@ It is also a proper cash book. One book per household, renovation, wedding or sh
 |---|---|
 | **Logs payments by itself** | UPI, card and bank payments from bank SMS or notifications, with the shop, account, time and reference. The SMS and the UPI app telling you twice makes one entry. |
 | **Books** | Each with its own balance, categories, budget and colour. Group them by business. |
-| **Udhaar** | What you owe each party, a passbook-style ledger, and advances. |
+| **Udhaar, both ways** | What you owe each party and what they owe you, in a passbook-style ledger. Remind them on WhatsApp in two taps. |
+| **Split a payment** | Between friends, who then owe you their part, or between categories. |
+| **Live account balances** | Say once what is in an account. Entries move it, and the bank's own SMS corrects it. Cards show what is to be paid. |
 | **Budgets** | For the whole book or each month, and per category. |
 | **Repeating entries** | Rent, salary, subscriptions. A bank message about one confirms it instead of adding a second. |
-| **Accounts and cards** | Save them once, pick them in one tap, see what went through each. Card bills and ATM withdrawals are transfers, not spending. |
+| **760 shop logos** | From Zomato to your electricity board, found on the phone. No logo service learns where you spend. |
 | **Charts and reports** | By category, account and month. Share a PDF, or export CSV for Excel. |
+| **Change many at once** | Hold an entry, pick more, then change the category or account, move or delete them. Undo works. |
+| **One tap away** | A home-screen widget, shortcuts on the app icon and a daily reminder. |
 | **Bills** | A photo on any entry, and any entry as a picture to send. |
-| **App lock** | Your phone's own fingerprint or PIN. |
+| **App lock** | Your phone's own fingerprint or PIN. It hides the widget's numbers too. |
 | **Backup** | A single file, CSV both ways, or automatic backup to your own Google Drive. |
 
 <div align="center">
 <img src="docs/images/add.webp" width="24%" alt="Adding an entry on a calculator keypad">
-<img src="docs/images/parties.webp" width="24%" alt="Parties and what you owe each">
-<img src="docs/images/party.webp" width="24%" alt="One party's ledger">
-<img src="docs/images/report.webp" width="24%" alt="Choosing a report to share">
+<img src="docs/images/split.webp" width="24%" alt="Splitting a dinner between three people">
+<img src="docs/images/party.webp" width="24%" alt="One party's ledger, with a button to remind them on WhatsApp">
+<img src="docs/images/accounts.webp" width="24%" alt="Accounts with their balances">
 <br><br>
-<img src="docs/images/home-dark.webp" width="24%" alt="Home in dark mode">
-<img src="docs/images/charts-dark.webp" width="24%" alt="Charts in dark mode">
-<img src="docs/images/report-dark.webp" width="24%" alt="Reports in dark mode">
-<img src="docs/images/autolog.webp" width="24%" alt="Auto-log settings">
+<img src="docs/images/bulk.webp" width="24%" alt="Three entries picked, with a glass bar to change them">
+<img src="docs/images/report.webp" width="24%" alt="Choosing a report to share">
+<img src="docs/images/widget.webp" width="24%" alt="The home-screen widget and the shortcuts on the app icon">
+<img src="docs/images/book-light.webp" width="24%" alt="A book in light mode">
 <br>
 <sub>Demo data. Names and amounts are made up.</sub>
 </div>
@@ -83,7 +87,7 @@ Good to know:
 ## Privacy
 
 - Your books stay in the app's private storage. There is no server, analytics or crash reporting.
-- The app asks for new SMS only (`RECEIVE_SMS`). It can't open your inbox or send messages.
+- The app asks for new SMS only (`RECEIVE_SMS`). It can't open your inbox or send messages. A WhatsApp reminder is typed in for you to send.
 - The network is used for one thing: a backup to your own Google Drive, if you turn it on. The app can see only the files it made there.
 - Shop and bank logos ship inside the app, so no server learns where you spend.
 - What it defends against, and what it does not, is written down in [docs/threat-model.md](docs/threat-model.md).
@@ -94,7 +98,7 @@ Needs JDK 17 or later and the Android SDK (`local.properties` with `sdk.dir`, or
 
 ```sh
 ./gradlew :app:installDebug        # on a connected phone or emulator
-./gradlew :app:testDebugUnitTest   # money, ledger, bank messages, CSV, repeats, logos
+./gradlew :app:testDebugUnitTest   # money, ledger, balances, bank messages, CSV, logos
 ./gradlew :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
 scripts/seed-demo.py               # demo books, emulator only; safe to run again
 ```
@@ -105,7 +109,7 @@ Kotlin, Jetpack Compose and Room. No dependency injection, no view models, one m
 app/src/main/java/dev/adityaongit/expenses/
   data/         entities, database, ledger maths, bank messages, backup, CSV, Drive
   ui/theme/     every colour and text style
-  ui/kit/       shared parts: cards, rows, sheets, fields, keypad, logos
+  ui/kit/       shared parts: glass, cards, rows, sheets, fields, keypad, logos
   ui/home/      home, books, businesses
   ui/book/      a book: entries, parties, charts, budget
   ui/entry/     an entry: form, page, bill photo
@@ -127,9 +131,10 @@ Code is formatted with [ktfmt](https://github.com/facebook/ktfmt), `--kotlinlang
 ## Credits
 
 - Icons: [Phosphor](https://phosphoricons.com) (MIT).
+- The glass is written for this app, after iOS 26 and the ideas in [Kyant0/backdrop](https://github.com/Kyant0/AndroidLiquidGlass) (Apache 2.0).
 - Font: [Google Sans](https://github.com/googlefonts/googlesans), cut down to Latin (SIL OFL). "Google Sans" is a trademark of Google LLC; this app is not affiliated with Google.
 - Bank marks: the `nkscoder-indian-banks` package (MIT). Bank names: [Razorpay's IFSC data](https://github.com/razorpay/ifsc) (MIT), cut down to banks live on UPI.
-- Shop icons come from each app's Play Store page (`scripts/fetch-logos.py`).
+- Shop icons come from each app's Play Store page or the shop's own website (`scripts/shops.txt`, `scripts/fetch-logos.py`).
 - Licence texts are in [docs/licenses](docs/licenses).
 
 Shop and bank names and logos are trademarks of their owners. They only label a payment to that shop or bank, and mean no affiliation or endorsement.

@@ -45,25 +45,33 @@ private enum class Put(val title: String, val said: String) {
     Opposite("Copy the opposite to", "Copied opposite"),
 }
 
-/** "udhaar, ₹500": an entry in a message about it. */
+/** The one called [name], in any case. */
+fun List<Party>.named(name: String): Party? = find {
+    it.name.equals(name.trim(), ignoreCase = true)
+}
+
+/** "cash out, ₹500": an entry in a message about it. */
 val Entry.said: String
     get() = "${kind.label.lowercase()}, ${money(amount)}"
 
 /**
- * Saves what the form holds: a new entry, or [old] changed. [newParty] is [party] when the book
- * does not have it yet.
+ * Saves what the form holds: a new entry, or [old] changed, and the parts split off it. [parties]
+ * has everyone it names; [newParties] are those the book does not have yet.
  */
 fun App.saveEntry(
     book: Book,
     draft: EntryDraft,
-    party: Party?,
-    newParty: Party?,
+    parties: List<Party>,
+    newParties: List<Party>,
     old: Entry?,
 ): Entry {
+    val party = parties.named(draft.party)
     val entry = draft.toEntry(book.id, party?.id, old)
+    val parts = draft.partEntries(entry) { parties.named(it)?.id }
     val said =
         listOfNotNull(
-                "${if (old == null) "Added" else "Edited"} ${entry.kind.label} ${money(entry.amount)}",
+                "${if (old == null) "Added" else "Edited"} ${entry.kind.label} ${money(draft.paise)}",
+                "split in ${parts.size + 1}".takeIf { parts.isNotEmpty() },
                 listOfNotNull(entry.item, party?.name.takeIf { draft.hasParty }, entry.toAccount)
                     .filter { it.isNotBlank() }
                     .joinToString()
@@ -71,7 +79,7 @@ fun App.saveEntry(
             )
             .joinToString(" · ")
     write {
-        saveEntry(book, entry, old, newParty, draft.every)
+        saveEntry(book, entry, old, newParties, draft.every, parts)
         log(Activity(bookId = book.id, text = said))
     }
     return entry
@@ -91,7 +99,6 @@ fun App.deleteEntry(entry: Entry, notifier: Notifier) {
 @Composable
 fun EntryActions(
     entry: Entry,
-    party: Party?,
     book: Book,
     others: List<Book>,
     onDismiss: () -> Unit,
@@ -108,8 +115,15 @@ fun EntryActions(
             onDismiss,
         ) {
             val target = others[it]
-            val kind = if (chosen == Put.Opposite) entry.kind.opposite()!! else entry.kind
-            app.write { putEntry(entry, party, book, target, kind, keep = chosen != Put.Move) }
+            app.write {
+                putEntries(
+                    listOf(entry),
+                    book,
+                    target,
+                    keep = chosen != Put.Move,
+                    opposite = chosen == Put.Opposite,
+                )
+            }
             notifier.show("${chosen.said} to ${target.name}")
             if (chosen == Put.Move) onGone() else onDismiss()
         }

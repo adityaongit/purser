@@ -17,18 +17,25 @@ import dev.adityaongit.expenses.AccountRoute
 import dev.adityaongit.expenses.LocalApp
 import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.data.Account
+import dev.adityaongit.expenses.data.CASH
 import dev.adityaongit.expenses.data.PayMode
+import dev.adityaongit.expenses.data.balanceNow
 import dev.adityaongit.expenses.data.entriesLabel
 import dev.adityaongit.expenses.data.label
+import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.ui.kit.AddRow
 import dev.adityaongit.expenses.ui.kit.GroupHeader
 import dev.adityaongit.expenses.ui.kit.Hint
 import dev.adityaongit.expenses.ui.kit.LargeTitle
 import dev.adityaongit.expenses.ui.kit.MoneyRow
 import dev.adityaongit.expenses.ui.kit.PageRow
+import dev.adityaongit.expenses.ui.kit.PlainCard
 import dev.adityaongit.expenses.ui.kit.Screen
+import dev.adityaongit.expenses.ui.kit.Stat
+import dev.adityaongit.expenses.ui.kit.StatGrid
 import dev.adityaongit.expenses.ui.kit.listPadding
 import dev.adityaongit.expenses.ui.kit.watch
+import dev.adityaongit.expenses.ui.theme.Money
 
 /**
  * The user's accounts and cards. Ones that bank messages brought in but are not saved yet are
@@ -37,9 +44,16 @@ import dev.adityaongit.expenses.ui.kit.watch
 @Composable
 fun AccountsScreen(nav: NavController) {
     val app = LocalApp.current
-    val saved = watch<List<Account>?>(initial = null) { app.store.accounts() } ?: return
+    val pockets = watch<List<Account>?>(initial = null) { app.store.pockets() } ?: return
+    val entries = watch(initial = emptyList()) { app.store.allEntries() }
     val used = watch(initial = emptyList()) { app.store.accountUse() }
     var adding by remember { mutableStateOf<String?>(null) }
+    val balances =
+        remember(pockets, entries) {
+            pockets.mapNotNull { a -> a.balanceNow(entries)?.let { a to it } }.toMap()
+        }
+    val saved = pockets.filter { it.mode != PayMode.CASH }
+    val cash = pockets.find { it.mode == PayMode.CASH } ?: Account(name = CASH, mode = PayMode.CASH)
     val names = saved.map { it.name }
     val counts = used.associate { it.name to it.entries }
     val found = used.filter { it.name !in names }
@@ -53,9 +67,16 @@ fun AccountsScreen(nav: NavController) {
                         "are matched to them by the last digits.",
                     Modifier.padding(bottom = 12.dp),
                 )
+                if (balances.isNotEmpty()) BalanceSums(balances)
             }
-            items(saved, key = { "s:${it.id}" }) { a ->
-                AccountRow(a.name, a.mode, counts[a.name], Modifier.animateItem()) {
+            items(listOf(cash) + saved, key = { "s:${it.name}" }) { a ->
+                AccountRow(
+                    a.name,
+                    a.mode,
+                    counts[a.name],
+                    Modifier.animateItem(),
+                    balances[a]?.let { a.balanceTitle(it).second },
+                ) {
                     nav.navigate(AccountRoute(a.name))
                 }
             }
@@ -64,7 +85,7 @@ fun AccountsScreen(nav: NavController) {
             }
             if (found.isNotEmpty()) item(key = "found") { GroupHeader("Found in your entries") }
             items(found, key = { "f:${it.name}" }) {
-                AccountRow(it.name, null, it.entries, Modifier.animateItem(), action = "Save") {
+                AccountRow(it.name, null, it.entries, Modifier.animateItem()) {
                     adding = it.name
                 }
             }
@@ -78,22 +99,42 @@ fun AccountsScreen(nav: NavController) {
     }
 }
 
+/** What there is in all, and what the cards still have to pay. */
+@Composable
+private fun BalanceSums(balances: Map<Account, Long>) {
+    val (cards, accounts) = balances.toList().partition { it.first.mode == PayMode.CARD }
+    PlainCard(Modifier.padding(bottom = 12.dp)) {
+        StatGrid(
+            listOf(
+                Stat("In accounts", money(accounts.sumOf { it.second })),
+                Stat("To pay on cards", money(-cards.sumOf { it.second })),
+            ),
+            top = false,
+        )
+    }
+}
+
+/** An account with its [balance]. One found in the entries has a word to save it instead. */
 @Composable
 private fun AccountRow(
     name: String,
     mode: PayMode?,
     entries: Int?,
     modifier: Modifier,
-    action: String? = null,
+    balance: Long? = null,
     onClick: () -> Unit,
 ) {
     PageRow(modifier, onClick) {
         MoneyRow(
             name.shortAccount(),
-            listOfNotNull(accountType(name).label, entries?.let(::entriesLabel))
-                .joinToString(" · "),
-            action,
-            MaterialTheme.colorScheme.primary,
+            if (name == CASH) "What you carry"
+            else
+                listOfNotNull(accountType(name).label, entries?.let(::entriesLabel))
+                    .joinToString(" · "),
+            if (mode == null) "Save" else balance?.let(::money),
+            if (mode == null) MaterialTheme.colorScheme.primary
+            else if (mode != PayMode.CARD && (balance ?: 0) < 0) Money.owe
+            else MaterialTheme.colorScheme.onSurface,
             leading = { AccountDisc(name, mode) },
         )
     }

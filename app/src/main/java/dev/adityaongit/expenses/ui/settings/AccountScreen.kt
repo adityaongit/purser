@@ -25,15 +25,19 @@ import dev.adityaongit.expenses.EntryRoute
 import dev.adityaongit.expenses.LocalApp
 import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.data.Account
+import dev.adityaongit.expenses.data.CASH
 import dev.adityaongit.expenses.data.Entry
 import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.data.PayMode
+import dev.adityaongit.expenses.data.balanceNow
 import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.data.names
+import dev.adityaongit.expenses.data.pocket
 import dev.adityaongit.expenses.ui.entry.entriesByDay
 import dev.adityaongit.expenses.ui.entry.monthStats
 import dev.adityaongit.expenses.ui.entry.namesOf
+import dev.adityaongit.expenses.ui.kit.BalanceCard
 import dev.adityaongit.expenses.ui.kit.BalanceLine
 import dev.adityaongit.expenses.ui.kit.EmptyState
 import dev.adityaongit.expenses.ui.kit.GlassButton
@@ -42,6 +46,7 @@ import dev.adityaongit.expenses.ui.kit.PlainCard
 import dev.adityaongit.expenses.ui.kit.Screen
 import dev.adityaongit.expenses.ui.kit.StatGrid
 import dev.adityaongit.expenses.ui.kit.listPadding
+import dev.adityaongit.expenses.ui.kit.stamp
 import dev.adityaongit.expenses.ui.kit.thisMonth
 import dev.adityaongit.expenses.ui.kit.watch
 
@@ -53,21 +58,26 @@ import dev.adityaongit.expenses.ui.kit.watch
 fun AccountScreen(name: String, nav: NavController) {
     val app = LocalApp.current
     val notifier = LocalNotifier.current
-    val saved = watch<List<Account>?>(initial = null) { app.store.accounts() } ?: return
+    val saved = watch<List<Account>?>(initial = null) { app.store.pockets() } ?: return
     val entries =
         watch<List<Entry>?>(name, initial = null) { app.store.entriesOfAccount(name) } ?: return
     val books = watch(initial = emptyList()) { app.store.books() }
     val parties = watch(initial = emptyList()) { app.store.allParties() }
     var editing by remember { mutableStateOf(false) }
+    var setting by remember { mutableStateOf(false) }
     val days = remember(entries) { entries.groupBy { it.date } }
     val partyNames = remember(parties) { parties.names() }
-    val account = saved.find { it.name == name }
+    // Cash is there without being added.
+    val account =
+        saved.find { it.name == name }
+            ?: Account(name = CASH, mode = PayMode.CASH).takeIf { name == CASH }
+    val balance = remember(account, entries) { account?.balanceNow(entries) }
 
     Screen(
         name.shortAccount(),
         onBack = { nav.back() },
         actions =
-            if (account == null) null
+            if (account == null || name == CASH) null
             else
                 ({
                     GlassButton(PhosphorIcons.Bold.PencilSimple, "Edit account") { editing = true }
@@ -77,7 +87,7 @@ fun AccountScreen(name: String, nav: NavController) {
             item(key = "head") {
                 Column {
                     AccountTitle(name, account?.mode)
-                    ThisMonth(name, entries)
+                    AccountCard(name, account, balance, entries) { setting = true }
                 }
             }
             if (entries.isEmpty())
@@ -94,6 +104,7 @@ fun AccountScreen(name: String, nav: NavController) {
         }
     }
 
+    if (setting && account != null) BalanceSheet(account, balance) { setting = false }
     if (editing && account != null)
         AccountSheet(
             account,
@@ -124,7 +135,7 @@ private fun AccountTitle(name: String, mode: PayMode?) {
         Column(Modifier.padding(start = 16.dp)) {
             Text(name.shortAccount(), style = MaterialTheme.typography.titleLarge)
             Text(
-                accountType(name).label,
+                if (name == CASH) "What you carry" else accountType(name).label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -132,20 +143,46 @@ private fun AccountTitle(name: String, mode: PayMode?) {
     }
 }
 
-/** What moved through the account [name] this month. */
+/**
+ * What is in the account [name] and what moved through it this month. One that is not saved as an
+ * [account] has no balance to set.
+ */
 @Composable
-private fun ThisMonth(name: String, entries: List<Entry>) {
+private fun AccountCard(
+    name: String,
+    account: Account?,
+    balance: Long?,
+    entries: List<Entry>,
+    onSet: () -> Unit,
+) {
     val month = remember(entries) { entries.filter { it.date.startsWith(thisMonth()) } }
     val moves = month.filter { it.kind == Kind.MOVE }
-    val sent = moves.filter { it.account == name }.sumOf { it.amount }
+    val sent = moves.filter { it.pocket == name }.sumOf { it.amount }
     val arrived = moves.filter { it.toAccount == name }.sumOf { it.amount }
-    PlainCard {
-        StatGrid(monthStats(month), top = false)
+    val rows: @Composable () -> Unit = {
         if (sent > 0) BalanceLine("Transferred out", money(sent))
         if (arrived > 0)
             BalanceLine(
                 if (accountType(name) == AccountType.Credit) "Bill paid" else "Transferred in",
                 money(arrived),
             )
+        if (balance != null)
+            BalanceLine(
+                "Set ${stamp(account!!.balanceAt!!)}",
+                "Change",
+                "Set the balance",
+                onClick = onSet,
+            )
+        else if (account?.canHold == true)
+            BalanceLine("Balance", "Not set", "Set the balance", onClick = onSet)
+    }
+    if (balance == null)
+        PlainCard {
+            StatGrid(monthStats(month), top = false)
+            rows()
+        }
+    else {
+        val (label, shown) = account!!.balanceTitle(balance)
+        BalanceCard(label, shown, monthStats(month)) { rows() }
     }
 }

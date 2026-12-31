@@ -47,6 +47,7 @@ import com.adamglin.phosphoricons.bold.Plus
 import com.adamglin.phosphoricons.bold.SortAscending
 import com.adamglin.phosphoricons.bold.X
 import dev.adityaongit.expenses.APP_NAME
+import dev.adityaongit.expenses.Asked
 import dev.adityaongit.expenses.AutoLogRoute
 import dev.adityaongit.expenses.BookRoute
 import dev.adityaongit.expenses.EntryEditRoute
@@ -57,9 +58,9 @@ import dev.adityaongit.expenses.data.Book
 import dev.adityaongit.expenses.data.BookSort
 import dev.adityaongit.expenses.data.Business
 import dev.adityaongit.expenses.data.Entry
+import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.data.label
 import dev.adityaongit.expenses.data.matches
-import dev.adityaongit.expenses.data.money
 import dev.adityaongit.expenses.data.names
 import dev.adityaongit.expenses.ui.entry.EntryRow
 import dev.adityaongit.expenses.ui.entry.entriesByDay
@@ -67,7 +68,6 @@ import dev.adityaongit.expenses.ui.entry.monthStats
 import dev.adityaongit.expenses.ui.entry.namesOf
 import dev.adityaongit.expenses.ui.kit.AddRow
 import dev.adityaongit.expenses.ui.kit.BalanceCard
-import dev.adityaongit.expenses.ui.kit.BalanceLine
 import dev.adityaongit.expenses.ui.kit.BigButton
 import dev.adityaongit.expenses.ui.kit.BookIcon
 import dev.adityaongit.expenses.ui.kit.Choice
@@ -86,11 +86,11 @@ import dev.adityaongit.expenses.ui.kit.Screen
 import dev.adityaongit.expenses.ui.kit.SearchBox
 import dev.adityaongit.expenses.ui.kit.SettingRow
 import dev.adityaongit.expenses.ui.kit.dayHeading
+import dev.adityaongit.expenses.ui.kit.dueStats
 import dev.adityaongit.expenses.ui.kit.listPadding
 import dev.adityaongit.expenses.ui.kit.tap
 import dev.adityaongit.expenses.ui.kit.thisMonth
 import dev.adityaongit.expenses.ui.kit.watch
-import dev.adityaongit.expenses.ui.theme.Money
 
 /** How many of the latest entries home shows. */
 private const val RECENT = 5
@@ -138,21 +138,27 @@ fun HomeScreen(nav: NavController) {
     var action by remember { mutableStateOf<BookAction?>(null) }
     var sorting by remember { mutableStateOf(false) }
     var switching by remember { mutableStateOf(false) }
-    var choosingBook by remember { mutableStateOf(false) }
+    /** The kind of entry to add, while its book is being chosen. */
+    var adding by remember { mutableStateOf<Kind?>(null) }
 
     fun openEntry(entry: Entry) = nav.navigate(EntryRoute(entry.bookId, entry.id))
-    fun addEntry() {
+    fun addEntry(kind: Kind = Kind.OUT) {
         when (books.size) {
             0 -> action = BookAction.New
-            1 -> nav.navigate(EntryEditRoute(books[0].id))
-            else -> choosingBook = true
+            1 -> nav.navigate(EntryEditRoute(books[0].id, kind = kind.name))
+            else -> adding = kind
         }
     }
-    LaunchedEffect(app.addAsked, lines == null) {
-        if (app.addAsked && lines != null) {
-            app.addAsked = false
-            addEntry()
+    LaunchedEffect(app.asked, lines == null) {
+        val asked = app.asked ?: return@LaunchedEffect
+        if (lines == null) return@LaunchedEffect
+        when (asked) {
+            is Asked.Add -> addEntry(asked.kind)
+            // With no books there is nothing to look through.
+            Asked.Search -> if (books.isNotEmpty()) query = ""
         }
+        // Last, as it restarts this effect.
+        app.asked = null
     }
     BackHandler(query != null) { query = null }
     val scrolled by remember {
@@ -257,11 +263,12 @@ fun HomeScreen(nav: NavController) {
     }
 
     SortMenu(sorting) { sorting = false }
-    if (choosingBook)
-        AddToSheet(lines.orEmpty(), { choosingBook = false }) {
-            choosingBook = false
-            nav.navigate(EntryEditRoute(it.id))
+    adding?.let { kind ->
+        AddToSheet(lines.orEmpty(), { adding = null }) {
+            adding = null
+            nav.navigate(EntryEditRoute(it.id, kind = kind.name))
         }
+    }
     action?.let {
         BookActionSheet(
             it,
@@ -368,19 +375,17 @@ private fun Results(
             }
         if (books.isNotEmpty() && days.isNotEmpty()) item(key = "books") { GroupHeader("Books") }
         items(books, key = { "b:${it.book.id}" }, itemContent = row)
-        entriesByDay(days, partyNames, namesOf(lines.map { it.book }), onOpen)
+        entriesByDay(days, partyNames, namesOf(lines.map { it.book }), onOpen = onOpen)
     }
 }
 
-/** What is in all the books together, and this month so far. */
+/** What is in all the books together, this month so far, and what is owed. */
 @Composable
 private fun TotalCard(lines: List<BookLine>, entries: List<Entry>) {
     val month = remember(entries) { entries.filter { it.date.startsWith(thisMonth()) } }
-    val owed = lines.sumOf { it.sum.owed }
+    val dues = dueStats(lines.sumOf { it.sum.owed }, lines.sumOf { it.sum.lent })
     Box(Modifier.padding(top = 8.dp)) {
-        BalanceCard("Total balance", lines.sumOf { it.sum.net }, monthStats(month)) {
-            if (owed > 0) BalanceLine("You owe", money(owed), color = Money.owe)
-        }
+        BalanceCard("Total balance", lines.sumOf { it.sum.net }, monthStats(month) + dues)
     }
 }
 

@@ -1,34 +1,21 @@
 #!/usr/bin/env python3
-"""Downloads shop and bank logos into res/drawable-nodpi, so the app itself never asks a server for one.
+"""Downloads the logos of shops and banks into res/drawable-nodpi, so the app never asks a server for one.
 
-Run it only to add or refresh a logo; the results are committed. Shops come from their Play Store
-icon, banks from the MIT-licensed nkscoder-indian-banks package. The logos are their owners'
-trademarks, used only to show who was paid. After adding one, name it in ui/kit/Logos.kt too.
-Needs Pillow. Usage: scripts/fetch-logos.py [name ...]
+Reads scripts/shops.txt, gets the logos that are missing and writes ui/kit/ShopLogos.kt. Banks come
+from the MIT-licensed nkscoder-indian-banks package. The logos are their owners' trademarks, used
+only to show who was paid. Needs Pillow.
+Usage: scripts/fetch-logos.py [name ...], with names to get those again.
 """
-import io, json, os, re, sys, urllib.request, zipfile
+import io, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageChops, ImageDraw
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../app/src/main/res/drawable-nodpi")
-SHOPS = {
-    "swiggy": "in.swiggy.android", "zomato": "com.application.zomato", "blinkit": "com.grofers.customerapp", "zepto": "com.zeptoconsumerapp",
-    "bigbasket": "com.bigbasket.mobileapp", "jiomart": "com.jpl.jiomart", "licious": "com.licious", "uber": "com.ubercab", "ola": "com.olacabs.customer",
-    "rapido": "com.rapido.passenger", "irctc": "cris.org.in.prs.ima", "redbus": "in.redbus.android", "makemytrip": "com.makemytrip", "goibibo": "com.goibibo",
-    "indigo": "in.goindigo.android", "airbnb": "com.airbnb.android", "oyo": "com.oyo.consumer", "amazon": "in.amazon.mShop.android.shopping",
-    "flipkart": "com.flipkart.android", "myntra": "com.myntra.android", "meesho": "com.meesho.supply", "ajio": "com.ril.ajio", "nykaa": "com.fsn.nykaa",
-    "decathlon": "com.decathlon.app", "ikea": "com.ingka.ikea.app", "lenskart": "com.lenskart.app", "netflix": "com.netflix.mediaclient",
-    "spotify": "com.spotify.music", "youtube": "com.google.android.youtube", "hotstar": "in.startv.hotstar", "primevideo": "com.amazon.avod.thirdpartyclient",
-    "google": "com.google.android.googlequicksearchbox", "chatgpt": "com.openai.chatgpt", "claude": "com.anthropic.claude", "bookmyshow": "com.bt.bms",
-    "airtel": "com.myairtelapp", "jio": "com.jio.myjio", "vi": "com.mventus.selfcare.activity", "phonepe": "com.phonepe.app", "paytm": "net.one97.paytm",
-    "gpay": "com.google.android.apps.nbu.paisa.user", "cred": "com.dreamplug.androidapp", "apollo": "com.apollo.patientapp",
-    "tata1mg": "com.aranoah.healthkart.plus", "netmeds": "com.NetmedsMarketplace.Netmeds", "starbucks": "com.starbucks.in", "dominos": "com.Dominos",
-    "mcdonalds": "com.il.mcdelivery", "kfc": "com.yum.kfc", "pizzahut": "com.yum.pizzahut", "indianoil": "cx.indianoil.in", "hpcl": "com.drivetrackplusrefuel",
-    "shell": "com.shell.sitibv.retail", "urbancompany": "com.urbanclap.urbanclap", "steam": "com.valvesoftware.android.steam.community",
-    # Banks the package lacks a square mark for.
-    "federal": "com.fedmobile", "southindian": "com.SIBMobile", "jupiter": "money.jupiter", "slice": "indwin.c3.shareapp",
-}
-BANK_APPS = {"federal", "southindian", "jupiter", "slice"}
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = f"{HERE}/../app/src/main/res/drawable-nodpi"
+CODE = f"{HERE}/../app/src/main/java/dev/adityaongit/expenses/ui/kit/ShopLogos.kt"
+
+# Banks the package lacks a square mark for.
+BANK_APPS = {"federal": "com.fedmobile", "southindian": "com.SIBMobile", "jupiter": "money.jupiter", "slice": "indwin.c3.shareapp"}
 BANKS = {
     "sbi": "State Bank of India", "hdfc": "HDFC Bank", "icici": "ICICI Bank", "axis": "Axis bank", "kotak": "Kotak Mahindra Bank", "pnb": "Punjab National Bank",
     "bob": "Bank of Baroda", "canara": "Canara Bank", "union": "Union Bank", "idfc": "IDFC Bank", "indusind": "Induslnd Bank", "yes": "Yes Bank",
@@ -39,7 +26,7 @@ BANKS = {
 
 
 def get(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read()
 
 
 def save(name, data, scale):
@@ -80,24 +67,108 @@ def mark(name, data, disc=False):
     im.save(f"{OUT}/logo_{name}.webp", quality=90, method=6)
 
 
-def shop(item):
-    name, package = item
-    page = get(f"https://play.google.com/store/apps/details?id={package}&hl=en_IN&gl=IN").decode("utf8", "ignore")
-    icon = re.search(r'property="og:image" content="([^"=]+)', page)
-    if not icon:
-        return print("No icon for", name, package)
-    data = get(icon[1] + "=w288-h288")
-    if name in BANK_APPS:
-        mark(name, data, disc=True)
-    else:
-        save(name, data, 0.72 if name == "bigbasket" else 1)
+def store_page(package):
+    """Its page in the Play Store, which turns away anyone who asks too fast. Blank when it has none."""
+    for wait in (5, 15, 30, 0):
+        try:
+            return get(f"https://play.google.com/store/apps/details?id={package}&hl=en_IN&gl=IN").decode("utf8", "ignore")
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                break
+            time.sleep(wait)
+    return ""
 
 
-only = set(sys.argv[1:])
+def store_icon(package):
+    icon = re.search(r'property="og:image" content="([^"=]+)', store_page(package))
+    return icon and get(icon[1] + "=w288-h288")
+
+
+def site_icon(domain):
+    """The largest icon a website gives: the one for phones when it has it, else what Google has for its tab."""
+    links = []
+    for host in (domain, "www." + domain):
+        try:
+            page = get("https://" + host).decode("utf8", "ignore")
+        except Exception:
+            continue
+        for tag in re.findall(r"<link[^>]+>", page):
+            href = re.search(r"""href=["']?([^"' >]+)""", tag)
+            if href and re.search(r"""rel=["']?[^"'>]*icon""", tag) and "mask-icon" not in tag:
+                links.append(urllib.parse.urljoin("https://" + host, href[1].replace("&amp;", "&")))
+        break
+    links += [f"https://{domain}/apple-touch-icon.png", f"https://www.google.com/s2/favicons?domain={domain}&sz=256"]
+    best = None
+    for link in dict.fromkeys(links):
+        try:
+            data = get(link)
+            size = min(Image.open(io.BytesIO(data)).size)
+        except Exception:
+            continue
+        if size >= 57 and (best is None or size > best[0]):
+            best = (size, data)
+    return best and best[1]
+
+
+def shop(row):
+    name, source, _ = row
+    try:
+        data = site_icon(source[1:]) if source[0] == "@" else store_icon(source)
+        if data:
+            return save(name, data, 0.72 if name == "bigbasket" else 1)
+    except Exception as e:
+        print(name, e)
+    print("No logo for", name, source)
+
+
+def shops():
+    """The rows of shops.txt, and those under its last heading, the payment companies, apart."""
+    lists = [[]]
+    for line in open(f"{HERE}/shops.txt"):
+        if line.startswith("# Payment"):
+            lists.append([])
+        elif line.strip() and line[0] != "#":
+            name, source, words = line.split(None, 2)
+            lists[-1].append((name, source, words.strip()))
+    return lists
+
+
+def write_code(shops, payments):
+    def rows(list_):
+        return "".join(f'        Logo(R.drawable.logo_{name}, "{words}"),\n' for name, _, words in list_ if has(name))
+
+    open(CODE, "w").write(f"""package dev.adityaongit.expenses.ui.kit
+
+import dev.adityaongit.expenses.R
+
+// Written by scripts/fetch-logos.py from scripts/shops.txt. Change that and run it again.
+
+internal val Shops =
+    listOf(
+{rows(shops)}    )
+
+/** Who carried the payment. They count only when no shop is named. */
+internal val PaymentCompanies =
+    listOf(
+{rows(payments)}    )
+""")
+
+
+def has(name):
+    return os.path.exists(f"{OUT}/logo_{name}.webp")
+
+
+again = set(sys.argv[1:])
+wanted = lambda name: name in again or not has(name)
 os.makedirs(OUT, exist_ok=True)
+lists = shops()
 with ThreadPoolExecutor(8) as pool:
-    list(pool.map(shop, [i for i in SHOPS.items() if not only or i[0] in only]))
-banks = {k: v for k, v in BANKS.items() if not only or k in only}
+    list(pool.map(shop, [row for list_ in lists for row in list_ if wanted(row[0])]))
+write_code(*lists)
+for name, package in BANK_APPS.items():
+    if wanted(name):
+        mark(name, store_icon(package), disc=True)
+banks = {name: file for name, file in BANKS.items() if wanted(name)}
 if banks:
     files = json.loads(get("https://pypi.org/pypi/nkscoder-indian-banks/1.0.2/json"))["urls"]
     package = zipfile.ZipFile(io.BytesIO(get(next(f["url"] for f in files if f["url"].endswith(".whl")))))

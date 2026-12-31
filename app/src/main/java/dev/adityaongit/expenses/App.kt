@@ -12,6 +12,7 @@ import dev.adityaongit.expenses.data.Activity
 import dev.adityaongit.expenses.data.AppDatabase
 import dev.adityaongit.expenses.data.AutoLog
 import dev.adityaongit.expenses.data.Bills
+import dev.adityaongit.expenses.data.Kind
 import dev.adityaongit.expenses.data.Prefs
 import dev.adityaongit.expenses.data.Store
 import dev.adityaongit.expenses.data.applyStagedBackup
@@ -27,6 +28,13 @@ import kotlinx.coroutines.launch
 /** The app's name in its own text. Change it here and in strings.xml. */
 const val APP_NAME = "Purser"
 
+/** What can be asked of the home page from outside the app. */
+sealed interface Asked {
+    data class Add(val kind: Kind) : Asked
+
+    data object Search : Asked
+}
+
 /** Holds what lives as long as the app does. Screens reach it through [LocalApp]. */
 class App : Application() {
     val prefs by lazy { Prefs(this) }
@@ -35,8 +43,8 @@ class App : Application() {
     val autoLog by lazy { AutoLog(this, ::guessCategory) }
     val lock by lazy { Lock(this) }
 
-    /** The launcher shortcut asked for a new entry; the home page takes it from here. */
-    var addAsked by mutableStateOf(false)
+    /** What a shortcut or the widget asked for; the home page takes it from here. */
+    var asked by mutableStateOf<Asked?>(null)
 
     /** Writes run here, so closing a sheet or leaving a screen never cancels a save. */
     private val scope =
@@ -57,6 +65,9 @@ class App : Application() {
         // A backup the user chose to import is swapped in here, before the database opens.
         applyStagedBackup(this)
         write { looks().collect { l -> categoryLooks = l.associateBy { it.name } } }
+        write { keepWidgetFresh() }
+        // Android may have brought the settings to a new phone, but not the alarm.
+        scheduleReminder(keep = true)
         // Bill photos picked for a form that was never saved, or left by a deleted entry.
         write { Bills.cleanup(this@App, inUse = photos().toSet()) }
     }
