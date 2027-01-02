@@ -37,7 +37,9 @@ sealed interface Asked {
 
 /** Holds what lives as long as the app does. Screens reach it through [LocalApp]. */
 class App : Application() {
-    val prefs by lazy { Prefs(this) }
+    lateinit var prefs: Prefs
+        private set
+
     val db by lazy { AppDatabase.open(this) }
     val store by lazy { db.store() }
     val autoLog by lazy { AutoLog(this, ::guessCategory) }
@@ -62,6 +64,10 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // Both hold Compose state, and a reader on another thread fails on state made after it
+        // began. So they are made here, before any of the work below starts.
+        prefs = Prefs(this)
+        categoryLooks = emptyMap()
         // A backup the user chose to import is swapped in here, before the database opens.
         applyStagedBackup(this)
         write { looks().collect { l -> categoryLooks = l.associateBy { it.name } } }
