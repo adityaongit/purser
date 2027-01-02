@@ -53,6 +53,10 @@ class Prefs(context: Context) {
     /** "21:00", when to remind to add the day's entries. Null for never. */
     var remindAt by textOrNull("remind")
 
+    var updateCheckedAt by long("update.checked")
+    /** The newest version the user has been told of. */
+    var updateOffered by textOrNull("update.offered")
+
     var driveOn by flag("drive.on")
     var driveAccount by textOrNull("drive.account")
     /** Days between backups, 0 for off. */

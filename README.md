@@ -88,7 +88,7 @@ Good to know:
 
 - Your books stay in the app's private storage. There is no server, analytics or crash reporting.
 - The app asks for new SMS only (`RECEIVE_SMS`). It can't open your inbox or send messages. A WhatsApp reminder is typed in for you to send.
-- The network is used for one thing: a backup to your own Google Drive, if you turn it on. The app can see only the files it made there.
+- The network is used for two things. A backup to your own Google Drive, if you turn it on; the app can see only the files it made there. And once a day, when you open the app, it asks GitHub for the latest release; the request says nothing about you or your books.
 - Shop and bank logos ship inside the app, so no server learns where you spend.
 - What it defends against, and what it does not, is written down in [docs/threat-model.md](docs/threat-model.md).
 

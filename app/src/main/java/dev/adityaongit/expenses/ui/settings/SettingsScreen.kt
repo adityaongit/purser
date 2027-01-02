@@ -28,6 +28,7 @@ import dev.adityaongit.expenses.LocalApp
 import dev.adityaongit.expenses.RepeatsRoute
 import dev.adityaongit.expenses.back
 import dev.adityaongit.expenses.data.AutoLogAccess
+import dev.adityaongit.expenses.data.appVersion
 import dev.adityaongit.expenses.ui.kit.GroupHeader
 import dev.adityaongit.expenses.ui.kit.Hint
 import dev.adityaongit.expenses.ui.kit.PageRow
@@ -100,6 +101,7 @@ fun SettingsScreen(nav: NavController) {
                 else -> "On"
             },
         )
+        UpdateRow()
         Version()
     }
 }
@@ -107,9 +109,7 @@ fun SettingsScreen(nav: NavController) {
 @Composable
 private fun Version() {
     val context = LocalContext.current
-    val version = remember {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    }
+    val version = remember { context.appVersion }
     Hint(
         "$APP_NAME $version",
         Modifier.fillMaxWidth().padding(top = 32.dp),

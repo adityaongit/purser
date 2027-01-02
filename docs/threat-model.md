@@ -4,8 +4,8 @@
 ## System
 Purser is an Android app that keeps one person's cash books on their own phone. It has no server and no accounts.
 The books are in a Room database and the bill photos in the app's private files. With the user's permission it reads
-new bank SMS and the notifications of payment apps, and turns them into entries. It uses the network only for a backup
-to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts/` do not ship.
+new bank SMS and the notifications of payment apps, and turns them into entries. It uses the network for a backup to the
+user's own Google Drive (scope `drive.file`), and to ask GitHub once a day for the app's latest release. Tests, `docs/` and `scripts/` do not ship.
 
 ## Principals
 - P1 Sender of a message: anyone who can send this phone an SMS or a notification. Controls: the text, and to a degree
@@ -89,11 +89,12 @@ to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts
 
 ### S4 What leaves the app
 - paths: `app/src/main/java/dev/adityaongit/expenses/data/Drive.kt`,
+  `app/src/main/java/dev/adityaongit/expenses/data/Updates.kt`,
   `app/src/main/java/dev/adityaongit/expenses/ui/report/*.kt`,
   `app/src/main/java/dev/adityaongit/expenses/ui/book/Remind.kt`, `app/src/main/java/dev/adityaongit/expenses/ui/kit/Files.kt`,
   `app/src/main/res/xml/*.xml`
 - reached by: P2, P3
-- input: note text in CSV and PDF, party names in a WhatsApp reminder, answers from the Drive API
+- input: note text in CSV and PDF, party names in a WhatsApp reminder, answers from the Drive API and GitHub
 - invariants:
   - I1 The file provider serves only `cache/camera` and `cache/reports`. Enforced: `file_paths.xml`.
   - I2 A CSV cell that a spreadsheet would run as a formula is made plain text. Enforced: `Csv.kt` `csvCell`.
@@ -102,4 +103,6 @@ to the user's own Google Drive (scope `drive.file`). Tests, `docs/` and `scripts
     Enforced: `backup_rules*.xml`.
   - I5 A WhatsApp reminder is only typed into the chat; the user sends it. A phone number is cut to its digits before it
     goes into the link. Enforced: `Remind.kt`.
-- sinks: share sheet, Drive upload, a chat in WhatsApp or Google Messages
+  - I6 The check for updates sends no data of the user or the phone. It offers only an APK from this project's releases,
+    which the browser downloads; Android installs it only when it is signed with the same key. Enforced: `Updates.kt`.
+- sinks: share sheet, Drive upload, a link opened in the browser, a chat in WhatsApp or Google Messages

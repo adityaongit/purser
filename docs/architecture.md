@@ -54,7 +54,7 @@ Two more tables stand alone: `accounts` (saved accounts and cards, each with a b
 - **Money is `Long` paise.** There is no floating point money.
 - **Every row has a UUID**, so a CSV row can find its entry again.
 - **Book settings are JSON in one column.** They are always read and written whole, and a new field with a default needs no migration.
-- **Migrations.** The schema is at version 9, and every version is in `app/schemas`. Versions 3 and 5 are written by hand in `AppDatabase.kt`; Room makes the others.
+- **Migrations.** The schema is at version 10, and every version is in `app/schemas`. Versions 3 and 5 are written by hand in `AppDatabase.kt`; Room makes the others.
 
 ## Money rules
 
@@ -116,6 +116,26 @@ flowchart TD
 
 They run when the app opens, not in the background, because until then nobody looks at the entries. Dates count from the start, so rent on the 31st stays on the 31st after a February. At most 500 are made at once; the rest follow at the next start.
 
+## Updates
+
+```mermaid
+flowchart TD
+  O[App opens] --> D{Asked GitHub in the last day?}
+  D -->|yes| Z[Nothing]
+  D -->|no| G[Read the latest release]
+  G -->|no network| Z
+  G --> N{Newer than this version, with an APK, and not offered before?}
+  N -->|no| Z
+  N -->|yes| F{A form or sheet is open?}
+  F -->|yes| W[Wait until it is closed]
+  W --> S
+  F -->|no| S[Sheet: what changed, Download]
+  S -->|Download| B[The browser gets the APK, Android installs it over the app]
+  S -->|closed| R[Settings keeps showing the new version]
+```
+
+Settings > Check for updates asks at once. What the sheet shows is the list in the release's notes, the lines that start with `- `, so they are written for the user and kept short. `data/Updates.kt`, covered by `UpdatesTest`.
+
 ## Screens
 
 One activity and Navigation Compose with type-safe routes (`Nav.kt`).
@@ -165,6 +185,7 @@ app/src/main/java/dev/adityaongit/expenses/
     Banks.kt          bank list and search          Bills.kt   bill photos
     Backup.kt         full backup and restore       Csv.kt     export and import
     Drive.kt          Google Drive backup           Prefs.kt   app settings
+    Updates.kt        newer releases on GitHub
   ui/
     theme/   every colour and text style; no other file has a colour value for the app
     kit/     parts shared by all pages
@@ -181,6 +202,7 @@ app/src/main/java/dev/adityaongit/expenses/
 | The activity handles rotation itself | Forms keep what was typed. |
 | Logos ship in the app | No server learns where the user spends. `scripts/shops.txt` lists about 760 shops and the words that find them; `scripts/fetch-logos.py` downloads what is missing and writes `ShopLogos.kt`. |
 | The glass is written here (`ui/kit/Glass.kt`) | It is one shader and a few modifiers. The library that does the same needs a newer Compose than the stable one. |
+| The browser downloads an update, not the app | The app needs no permission to install other apps. |
 | The reminder is one piece of WorkManager work that sets the next | No exact-alarm permission. Android may bring it a few minutes late. |
 | WhatsApp gets the text, the user sends it | No contacts or messaging permission. |
 | `OUT` has no minus sign on screen | As in Google Pay: spending is the usual case, so only money in is marked. |

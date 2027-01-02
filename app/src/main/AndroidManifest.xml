@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only for Google Drive backup; the app works offline otherwise. -->
+    <!-- For Google Drive backup and the check for updates; the app works offline otherwise. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Auto-log: new bank SMS, as they arrive. Asked for only when auto-log is switched on. READ_SMS, for the inbox, is not used. -->

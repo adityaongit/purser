@@ -26,6 +26,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import dev.adityaongit.expenses.data.Kind
@@ -50,6 +51,7 @@ import dev.adityaongit.expenses.ui.settings.AppearanceScreen
 import dev.adityaongit.expenses.ui.settings.AutoLogScreen
 import dev.adityaongit.expenses.ui.settings.BackupScreen
 import dev.adityaongit.expenses.ui.settings.GeneralScreen
+import dev.adityaongit.expenses.ui.settings.OfferUpdate
 import dev.adityaongit.expenses.ui.settings.RepeatsScreen
 import dev.adityaongit.expenses.ui.settings.SettingsScreen
 import kotlinx.coroutines.flow.first
@@ -180,6 +182,8 @@ fun AppNav(asked: Intent?, done: () -> Unit) {
                 EntryEditScreen(r, nav)
             }
         }
+        val page by nav.currentBackStackEntryAsState()
+        OfferUpdate(inForm = page?.destination?.hasRoute<EntryEditRoute>() == true)
     }
     // Reopen the last book, so someone with one book never sees the list.
     var reopened by rememberSaveable { mutableStateOf(false) }
